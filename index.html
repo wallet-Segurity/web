@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NovaWallet - Cartera Virtual</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <!-- PANTALLA DE ACCESO (LOGIN / REGISTRO / CÓDIGO 6 DÍGITOS) -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-box">
+            <div class="logo center-logo">
+                <i class="ph-fill ph-wallet"></i>
+                <span>NovaWallet</span>
+            </div>
+            <p class="auth-subtitle" id="authSubtitle">Inicia sesión en tu cartera virtual</p>
+
+            <!-- FORMULARIO INICIAR SESIÓN (USUARIO + CONTRASEÑA) -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="loginUsername" placeholder="Ej: jeremy_wallet" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="loginPassword" placeholder="Tu contraseña" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-primary">Iniciar Sesión</button>
+
+                <p class="auth-switch">
+                    <span>¿No tienes cuenta?</span>
+                    <button type="button" id="goRegisterBtn">Regístrate aquí</button>
+                </p>
+            </form>
+
+            <!-- FORMULARIO REGISTRO -->
+            <form id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label>Correo</label>
+                    <input type="email" id="regEmail" placeholder="correo@ejemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="regUsername" placeholder="Ej: andy_wallet" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="regPassword" placeholder="Ej: Abc123@" required>
+                    <small class="hint-text">Debe incluir una mayúscula seguida de una minúscula y al menos uno de: @ # ~ €</small>
+                </div>
+                <div class="form-group">
+                    <label>Número de teléfono (WhatsApp)</label>
+                    <input type="tel" id="regPhone" placeholder="Ej: +593991234567" required>
+                </div>
+                <button type="submit" class="btn-primary">Enviar Código por WhatsApp</button>
+
+                <p class="auth-switch">
+                    <span>¿Ya tienes cuenta?</span>
+                    <button type="button" id="goLoginBtn">Inicia sesión</button>
+                </p>
+            </form>
+
+            <!-- VERIFICACIÓN AUTOMÁTICA DE 6 DÍGITOS (SIN BOTÓN) -->
+            <div id="otpVerifyBox" style="display: none;">
+                <p class="otp-title">HEMOS ENVIADO UN CÓDIGO DE VERIFICACIÓN DE 6 DÍGITOS, INTRODÚZCALO AQUÍ</p>
+                <p class="otp-phone" id="otpPhoneLabel"></p>
+                <p class="otp-dev-note" id="otpDevHint"></p>
+
+                <div class="otp-inputs" id="otpInputs">
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Dígito 1">
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Dígito 2">
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Dígito 3">
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Dígito 4">
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Dígito 5">
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Dígito 6">
+                </div>
+
+                <p class="otp-status" id="otpStatus">Esperando los 6 dígitos...</p>
+
+                <p class="auth-switch">
+                    <button type="button" id="backToRegisterBtn">Cambiar número / volver</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- WALLET PRINCIPAL (100% PEGADO A LOS BORDES) -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <nav class="navbar">
+            <div class="logo">
+                <i class="ph-fill ph-wallet"></i>
+                <span>NovaWallet</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="inicio">
+                    <i class="ph ph-house"></i>
+                    <span>Wallet</span>
+                </li>
+                <li data-tab="tarjeta">
+                    <i class="ph ph-credit-card"></i>
+                    <span>Tarjeta</span>
+                </li>
+                <li data-tab="historial">
+                    <i class="ph ph-clock-counter-clockwise"></i>
+                    <span>Historial</span>
+                </li>
+                <li id="logoutBtn" class="logout-item">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Salir</span>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div>
+                    <p class="greeting">Wallet activa</p>
+                    <h2 id="userDisplay">@usuario</h2>
+                </div>
+                <div class="device-badge" id="deviceBadge">
+                    <i class="ph ph-desktop"></i> <span>Web</span>
+                </div>
+            </header>
+
+            <!-- SECCIÓN WALLET -->
+            <section id="tab-inicio" class="tab-section active">
+                <div class="balance-card">
+                    <div class="balance-header">
+                        <span>Saldo en Wallet</span>
+                        <button id="toggleBalanceBtn" class="icon-btn" title="Ocultar/Mostrar saldo">
+                            <i class="ph ph-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                    <h1 class="balance-amount" id="balanceDisplay">$0.00</h1>
+                    <p class="account-number">ID Wallet: <span id="accountNumberDisplay">---- ---- ----</span></p>
+                </div>
+
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="openModal('modal-depositar')">
+                        <div class="action-icon deposit"><i class="ph ph-arrow-down-left"></i></div>
+                        <span>Recargar</span>
+                    </button>
+                    <button class="action-btn" onclick="openModal('modal-transferir')">
+                        <div class="action-icon transfer"><i class="ph ph-paper-plane-tilt"></i></div>
+                        <span>Enviar</span>
+                    </button>
+                    <button class="action-btn" onclick="openModal('modal-retirar')">
+                        <div class="action-icon withdraw"><i class="ph ph-arrow-up-right"></i></div>
+                        <span>Retirar</span>
+                    </button>
+                </div>
+
+                <div class="recent-section">
+                    <div class="section-header">
+                        <h3>Movimientos recientes</h3>
+                        <button class="link-btn" onclick="switchTab('historial')">Ver todo</button>
+                    </div>
+                    <div class="transaction-list" id="recentTransactionsList"></div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN TARJETA VIRTUAL -->
+            <section id="tab-tarjeta" class="tab-section">
+                <h3>Tarjeta Virtual Wallet</h3>
+                <p class="subtitle">Vinculada al saldo de tu cartera virtual.</p>
+
+                <div class="virtual-card" id="virtualCard">
+                    <div class="card-top">
+                        <span class="card-brand">NovaWallet Card</span>
+                        <i class="ph-fill ph-contactless-payment"></i>
+                    </div>
+                    <div class="card-chip"></div>
+                    <div class="card-number" id="cardNumberDisplay">•••• •••• •••• ••••</div>
+                    <div class="card-bottom">
+                        <div>
+                            <small>USUARIO</small>
+                            <p id="cardHolderName">@USUARIO</p>
+                        </div>
+                        <div>
+                            <small>VENCE</small>
+                            <p>12/30</p>
+                        </div>
+                        <div>
+                            <small>CVV</small>
+                            <p id="cardCvvDisplay">•••</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-controls">
+                    <button class="btn-secondary" id="toggleCardDetailsBtn">
+                        <i class="ph ph-eye"></i> Mostrar datos
+                    </button>
+                    <button class="btn-secondary" id="freezeCardBtn">
+                        <i class="ph ph-snowflake"></i> Bloquear tarjeta
+                    </button>
+                </div>
+            </section>
+
+            <!-- SECCIÓN HISTORIAL -->
+            <section id="tab-historial" class="tab-section">
+                <div class="section-header">
+                    <h3>Historial de movimientos</h3>
+                </div>
+                <div class="transaction-list" id="fullTransactionsList"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL RECARGAR -->
+    <div class="modal-overlay" id="modal-depositar">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Recargar Wallet</h3>
+                <button class="close-modal" onclick="closeModal('modal-depositar')">&times;</button>
+            </div>
+            <form id="formDepositar">
+                <div class="form-group">
+                    <label>Monto ($)</label>
+                    <input type="number" id="depositAmount" step="0.01" min="1" placeholder="Ej: 50.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Origen</label>
+                    <select id="depositMethod">
+                        <option value="Transferencia">Transferencia</option>
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Billetera externa">Billetera externa</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Confirmar Recarga</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ENVIAR A OTRO USUARIO -->
+    <div class="modal-overlay" id="modal-transferir">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Enviar a otro Usuario</h3>
+                <button class="close-modal" onclick="closeModal('modal-transferir')">&times;</button>
+            </div>
+            <form id="formTransferir">
+                <div class="form-group">
+                    <label>Usuario destinatario</label>
+                    <input type="text" id="transferRecipientUser" placeholder="Ej: carlos_wallet" required>
+                </div>
+                <div class="form-group">
+                    <label>Monto ($)</label>
+                    <input type="number" id="transferAmount" step="0.01" min="1" placeholder="Ej: 15.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Nota (opcional)</label>
+                    <input type="text" id="transferNote" placeholder="Ej: Pago">
+                </div>
+                <button type="submit" class="btn-primary">Enviar Saldo</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL RETIRAR -->
+    <div class="modal-overlay" id="modal-retirar">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Retirar Saldo</h3>
+                <button class="close-modal" onclick="closeModal('modal-retirar')">&times;</button>
+            </div>
+            <form id="formRetirar">
+                <div class="form-group">
+                    <label>Monto ($)</label>
+                    <input type="number" id="withdrawAmount" step="0.01" min="1" placeholder="Ej: 20.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Destino / Cuenta</label>
+                    <input type="text" id="withdrawBank" placeholder="Ej: Cuenta #123456" required>
+                </div>
+                <button type="submit" class="btn-primary">Confirmar Retiro</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Mensaje</div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
