@@ -34,6 +34,10 @@ const firebaseConfig = {
 // URL pública HTTPS de ngrok apuntando a tu bot local en el puerto 3001
 const BOT_OTP_URL = "https://confused-trowel-owl.ngrok-free.dev/send-otp";
 
+const SUPPORT_WELCOME_TEXT = "HOLA BIENVENIIDOS A CHAT EN QUE TE PUEDO AYUDAR";
+const SUPPORT_AGENT_REPLY = "EN BREVE SE LE CONECTARA CON UN AGENTE";
+const SUPPORT_OTHER_REPLY = "OTRO: ESCRIBA SU PROBLEMA";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -45,6 +49,9 @@ let hideBalance = false;
 let showCardDetails = false;
 let pendingRegistration = null;
 let isVerifyingOtp = false;
+let generatedWithdrawCode = null;
+let verifiedRecipient = null;
+let lastInvoiceData = null;
 
 function detectDevice() {
     const ua = navigator.userAgent.toLowerCase();
@@ -74,7 +81,6 @@ function showToast(msg) {
     setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
-// Normaliza números locales de Ecuador (ej. 0939174354 -> +593939174354)
 function normalizePhone(rawPhone) {
     let digits = String(rawPhone || '').replace(/\D/g, '');
     if (digits.startsWith('09') && digits.length === 10) {
@@ -83,7 +89,12 @@ function normalizePhone(rawPhone) {
     return digits ? `+${digits}` : '';
 }
 
-// Regla: una mayúscula seguida de una minúscula + al menos uno de: @ # ~ €
+function formatWalletId(rawId) {
+    const digits = String(rawId || '').replace(/\D/g, '').slice(0, 12);
+    const parts = digits.match(/.{1,4}/g) || [];
+    return parts.join(' ');
+}
+
 function validatePassword(password) {
     const hasUpperThenLower = /[A-Z][a-z]/.test(password);
     const hasRequiredSymbol = /[@#~€]/.test(password);
@@ -100,8 +111,21 @@ function generateWalletAccount() {
     };
 }
 
+function generateNewCardOnly() {
+    const rand4 = () => Math.floor(1000 + Math.random() * 9000);
+    const rand3 = () => Math.floor(100 + Math.random() * 900);
+    return {
+        cardNumber: `5412 ${rand4()} ${rand4()} ${rand4()}`,
+        cardCvv: `${rand3()}`
+    };
+}
+
 function generateSixDigitCode() {
     return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+function generateTransactionCode() {
+    return '001' + Math.floor(1000000000 + Math.random() * 9000000000).toString();
 }
 
 // Alternar vistas Login / Registro / OTP
@@ -317,7 +341,9 @@ async function verifySixDigitCode(enteredCode) {
             cardNumber: walletAcc.cardNumber,
             cardCvv: walletAcc.cardCvv,
             cardFrozen: false,
-            transactions: []
+            cardPermanentBlocked: false,
+            transactions: [],
+            supportMessages: []
         });
 
         pendingRegistration = null;
@@ -376,6 +402,40 @@ function listenWalletData(uid) {
     );
 }
 
+function isCardPurchase(tx) {
+    if (!tx) return false;
+    if (tx.channel === 'card') return true;
+    const text = `${tx.title || ''} ${tx.detail || ''}`.toLowerCase();
+    return text.includes('compra con tarjeta') || text.includes('tarjeta');
+}
+
+function buildInvoiceFromTx(tx) {
+    const sender = userData?.username || 'usuario';
+    const senderId = userData?.accountNumber || '---- ---- ----';
+    const fallbackCode = String(tx.id || Date.now()).replace(/\D/g, '').padEnd(13, '0').slice(0, 13);
+    const txCode = tx.txCode || fallbackCode;
+
+    return {
+        headerDate: (tx.headerDate || getInvoiceHeaderDate()).toUpperCase(),
+        subtitle: tx.title || 'Movimiento NovaWallet',
+        amount: tx.amount,
+        recipientLabel: tx.recipientLabel || tx.title || 'Movimiento Wallet',
+        walletIdLabel: tx.recipientAccountId || tx.withdrawCode || senderId,
+        senderUsername: tx.senderUsername || sender,
+        shortDate: tx.shortDate || tx.date || getInvoiceDateShort(),
+        channelLabel: tx.channelLabel || 'NovaWallet',
+        note: tx.detail || 'Movimiento registrado',
+        txCode
+    };
+}
+
+window.openTransactionInvoice = function(txId) {
+    if (!userData || !Array.isArray(userData.transactions)) return;
+    const tx = userData.transactions.find(item => String(item.id) === String(txId));
+    if (!tx) return showToast('No se encontró el detalle de este movimiento');
+    openInvoiceModal(buildInvoiceFromTx(tx));
+};
+
 function renderWallet() {
     if (!userData) return;
 
@@ -393,13 +453,20 @@ function renderWallet() {
         eyeIcon.className = 'ph ph-eye';
     }
 
+    const isPermanent = Boolean(userData.cardPermanentBlocked);
+    const isOff = Boolean(userData.cardFrozen);
+
     const virtualCard = document.getElementById('virtualCard');
     const cardNumberDisplay = document.getElementById('cardNumberDisplay');
     const cardCvvDisplay = document.getElementById('cardCvvDisplay');
     const toggleCardBtn = document.getElementById('toggleCardDetailsBtn');
-    const freezeCardBtn = document.getElementById('freezeCardBtn');
+    const togglePowerBtn = document.getElementById('togglePowerCardBtn');
+    const openPermBlockBtn = document.getElementById('openPermanentBlockBtn');
+    const permBanner = document.getElementById('permanentBlockedBanner');
+    const activeControls = document.getElementById('activeCardControls');
+    const requestNewCardBox = document.getElementById('requestNewCardBox');
 
-    if (showCardDetails) {
+    if (showCardDetails && !isPermanent) {
         cardNumberDisplay.textContent = userData.cardNumber;
         cardCvvDisplay.textContent = userData.cardCvv;
         toggleCardBtn.innerHTML = '<i class="ph ph-eye-slash"></i> Ocultar datos';
@@ -410,24 +477,42 @@ function renderWallet() {
         toggleCardBtn.innerHTML = '<i class="ph ph-eye"></i> Mostrar datos';
     }
 
-    if (userData.cardFrozen) {
-        virtualCard.classList.add('frozen');
-        freezeCardBtn.innerHTML = '<i class="ph ph-fire"></i> Desbloquear tarjeta';
+    virtualCard.classList.toggle('frozen', !isPermanent && isOff);
+    virtualCard.classList.toggle('invalidated', isPermanent);
+
+    if (isPermanent) {
+        permBanner.style.display = 'block';
+        activeControls.style.display = 'none';
+        requestNewCardBox.style.display = 'flex';
     } else {
-        virtualCard.classList.remove('frozen');
-        freezeCardBtn.innerHTML = '<i class="ph ph-snowflake"></i> Bloquear tarjeta';
+        permBanner.style.display = 'none';
+        activeControls.style.display = 'flex';
+        requestNewCardBox.style.display = 'none';
+
+        const stateLabel = isOff ? 'OFF' : 'ON';
+        togglePowerBtn.innerHTML = `<i class="ph ph-power"></i> <span>APAGAR TARJETA: <strong>${stateLabel}</strong></span>`;
+        openPermBlockBtn.disabled = false;
     }
 
     const txs = [...(userData.transactions || [])].reverse();
-    renderTransactions('recentTransactionsList', txs.slice(0, 5));
-    renderTransactions('fullTransactionsList', txs);
+    renderTransactions('recentTransactionsList', txs.slice(0, 5), 'Sin movimientos en tu Wallet.');
+    renderTransactions('fullTransactionsList', txs, 'Sin movimientos en tu Wallet.');
+
+    const cardOnlyTxs = txs.filter(isCardPurchase);
+    renderTransactions(
+        'cardTransactionsList',
+        cardOnlyTxs,
+        'No tienes movimientos de compras con tu tarjeta.'
+    );
+
+    renderSupportChat();
 }
 
-function renderTransactions(containerId, list) {
+function renderTransactions(containerId, list, emptyMsg) {
     const container = document.getElementById(containerId);
     if (!container) return;
     if (!list || list.length === 0) {
-        container.innerHTML = '<div class="empty-state">Sin movimientos en tu Wallet.</div>';
+        container.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
         return;
     }
 
@@ -442,17 +527,121 @@ function renderTransactions(containerId, list) {
                     <div class="tx-date">${tx.detail} • ${tx.date}</div>
                 </div>
             </div>
-            <div class="tx-amount ${tx.type === 'in' ? 'positive' : 'negative'}">
-                ${tx.type === 'in' ? '+' : '-'}${formatMoney(tx.amount)}
+            <div class="tx-right">
+                <div class="tx-amount ${tx.type === 'in' ? 'positive' : 'negative'}">
+                    ${tx.type === 'in' ? '+' : '-'}${formatMoney(tx.amount)}
+                </div>
+                <button type="button" class="btn-invoice-sm" onclick="openTransactionInvoice('${tx.id}')">
+                    <i class="ph ph-receipt"></i> Ver factura
+                </button>
             </div>
         </div>
     `).join('');
 }
 
+// CHAT DE SOPORTE
+function getSupportReplyForText(rawText) {
+    const upper = String(rawText || '').trim().toUpperCase();
+    if (upper.includes('RETIRAR MI DINERO DE ZENITH') || upper.includes('ZENITH')) {
+        return SUPPORT_AGENT_REPLY;
+    }
+    if (upper.startsWith('OTRO') || upper.includes('ESCRIBA SU PROBLEMA')) {
+        return SUPPORT_OTHER_REPLY;
+    }
+    if (upper.includes('ANTECION AL CLIENTE') || upper.includes('ATENCION AL CLIENTE') || upper.includes('REPORTE')) {
+        return `ANTECION AL CLIENTE: REPORTE, PROBLEMA, AYUDA DE MI DINERO — ${SUPPORT_AGENT_REPLY}`;
+    }
+    return SUPPORT_AGENT_REPLY;
+}
+
+function renderSupportChat() {
+    const container = document.getElementById('supportMessagesList');
+    if (!container) return;
+
+    const saved = Array.isArray(userData?.supportMessages) ? userData.supportMessages : [];
+    const welcomeBubble = `
+        <div class="chat-bubble bot">
+            <div>${SUPPORT_WELCOME_TEXT}</div>
+            <span class="chat-meta">Soporte NovaWallet</span>
+        </div>
+    `;
+
+    const historyBubbles = saved.map(m => `
+        <div class="chat-bubble ${m.sender === 'user' ? 'user' : 'bot'}">
+            <div>${m.text}</div>
+            <span class="chat-meta">${m.sender === 'user' ? `@${userData?.username || 'usuario'}` : 'Soporte'} • ${m.date || ''}</span>
+        </div>
+    `).join('');
+
+    container.innerHTML = welcomeBubble + historyBubbles;
+    container.scrollTop = container.scrollHeight;
+}
+
+async function appendSupportExchange(userText) {
+    if (!currentUser || !userData) return;
+    const cleanText = String(userText || '').trim();
+    if (!cleanText) return;
+
+    const nowLabel = getFormattedDate();
+    const userMsg = {
+        id: Date.now(),
+        sender: 'user',
+        text: cleanText,
+        date: nowLabel
+    };
+    const botMsg = {
+        id: Date.now() + 1,
+        sender: 'bot',
+        text: getSupportReplyForText(cleanText),
+        date: nowLabel
+    };
+
+    try {
+        await updateDoc(doc(db, 'wallets', currentUser.uid), {
+            supportMessages: arrayUnion(userMsg, botMsg)
+        });
+    } catch (err) {
+        console.error('Error guardando mensaje de soporte:', err);
+        showToast('No se pudo enviar el mensaje de soporte');
+    }
+}
+
+document.querySelectorAll('.support-option-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const optionText = btn.dataset.supportOpt || btn.textContent.trim();
+        await appendSupportExchange(optionText);
+        const input = document.getElementById('supportMessageInput');
+        if (input && optionText.startsWith('OTRO')) {
+            input.focus();
+        }
+    });
+});
+
+document.getElementById('supportChatForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('supportMessageInput');
+    const msgVal = (input.value || '').trim();
+    if (!msgVal) return;
+    input.value = '';
+    await appendSupportExchange(msgVal);
+});
+
 function getFormattedDate() {
     return new Date().toLocaleDateString('es-ES', {
         day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
     });
+}
+
+function getInvoiceDateShort() {
+    return new Date().toLocaleDateString('es-EC', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+    });
+}
+
+function getInvoiceHeaderDate() {
+    return new Date().toLocaleDateString('es-EC', {
+        weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+    }).toUpperCase();
 }
 
 document.getElementById('toggleBalanceBtn').addEventListener('click', () => {
@@ -461,15 +650,60 @@ document.getElementById('toggleBalanceBtn').addEventListener('click', () => {
 });
 
 document.getElementById('toggleCardDetailsBtn').addEventListener('click', () => {
+    if (!userData || userData.cardPermanentBlocked) return;
     showCardDetails = !showCardDetails;
     renderWallet();
 });
 
-document.getElementById('freezeCardBtn').addEventListener('click', async () => {
+// APAGAR TARJETA: ON / OFF
+document.getElementById('togglePowerCardBtn').addEventListener('click', async () => {
+    if (!currentUser || !userData || userData.cardPermanentBlocked) return;
+    const nextOff = !userData.cardFrozen;
+    try {
+        await updateDoc(doc(db, 'wallets', currentUser.uid), { cardFrozen: nextOff });
+        showToast(nextOff ? 'Tarjeta apagada (OFF)' : 'Tarjeta encendida (ON)');
+    } catch (err) {
+        showToast('Error al cambiar estado: ' + err.message);
+    }
+});
+
+// BLOQUEAR TARJETA PERMANENTE (ABRE AVISO)
+document.getElementById('openPermanentBlockBtn').addEventListener('click', () => {
+    if (!currentUser || !userData || userData.cardPermanentBlocked) return;
+    window.openModal('modal-bloqueo-permanente');
+});
+
+document.getElementById('btnConfirmPermanentBlock').addEventListener('click', async () => {
     if (!currentUser || !userData) return;
-    const nextFrozen = !userData.cardFrozen;
-    await updateDoc(doc(db, 'wallets', currentUser.uid), { cardFrozen: nextFrozen });
-    showToast(nextFrozen ? 'Tarjeta bloqueada' : 'Tarjeta activa');
+    try {
+        showCardDetails = false;
+        await updateDoc(doc(db, 'wallets', currentUser.uid), {
+            cardPermanentBlocked: true,
+            cardFrozen: true
+        });
+        window.closeModal('modal-bloqueo-permanente');
+        showToast('Tarjeta bloqueada permanentemente');
+    } catch (err) {
+        showToast('Error al bloquear tarjeta: ' + err.message);
+    }
+});
+
+// SOLICITAR OTRA TARJETA TRAS BLOQUEO PERMANENTE
+document.getElementById('btnRequestNewCard').addEventListener('click', async () => {
+    if (!currentUser || !userData) return;
+    const newCard = generateNewCardOnly();
+    try {
+        showCardDetails = false;
+        await updateDoc(doc(db, 'wallets', currentUser.uid), {
+            cardNumber: newCard.cardNumber,
+            cardCvv: newCard.cardCvv,
+            cardFrozen: false,
+            cardPermanentBlocked: false
+        });
+        showToast('Nueva tarjeta emitida y activa');
+    } catch (err) {
+        showToast('Error al solicitar nueva tarjeta: ' + err.message);
+    }
 });
 
 window.switchTab = function(tabName) {
@@ -479,13 +713,65 @@ window.switchTab = function(tabName) {
     document.querySelectorAll('.tab-section').forEach(sec => {
         sec.classList.toggle('active', sec.id === `tab-${tabName}`);
     });
+    if (tabName === 'soporte') {
+        renderSupportChat();
+    }
 };
 
 document.querySelectorAll('.nav-links li[data-tab]').forEach(item => {
     item.addEventListener('click', () => window.switchTab(item.dataset.tab));
 });
 
+function resetRecipientLookup() {
+    verifiedRecipient = null;
+    const box = document.getElementById('recipientLookupBox');
+    if (!box) return;
+    box.className = 'recipient-check empty';
+    box.textContent = 'Ingresa el ID de Wallet para verificar el nombre de usuario.';
+}
+
+function syncTransferFieldsRequired() {
+    const mode = document.getElementById('transferMode').value;
+    const isNova = mode === 'NOVA_WALLET';
+
+    document.getElementById('transferNovaFields').style.display = isNova ? 'block' : 'none';
+    document.getElementById('transferBankFields').style.display = isNova ? 'none' : 'block';
+
+    document.getElementById('transferWalletId').required = isNova;
+    document.getElementById('transferNovaAmount').required = isNova;
+
+    document.getElementById('transferBank').required = !isNova;
+    document.getElementById('transferAccountNumber').required = !isNova;
+    document.getElementById('transferCedula').required = !isNova;
+    document.getElementById('transferAccountType').required = !isNova;
+    document.getElementById('transferBankAmount').required = !isNova;
+
+    document.getElementById('btnSubmitTransfer').textContent = isNova
+        ? 'Enviar y Generar Factura'
+        : 'Enviar Saldo';
+}
+
+function resetWithdrawModal() {
+    generatedWithdrawCode = null;
+    document.getElementById('withdrawMethod').value = '';
+    document.getElementById('withdrawPersonFields').style.display = 'none';
+    document.getElementById('withdrawBankFields').style.display = 'none';
+    document.getElementById('withdrawalCodeBox').style.display = 'none';
+    document.getElementById('withdrawCodeDisplay').textContent = '_ _ _ _ _ _';
+    document.getElementById('withdrawCodeMeta').textContent = '';
+    document.getElementById('formRetirar').reset();
+}
+
 window.openModal = function(id) {
+    if (id === 'modal-transferir') {
+        document.getElementById('formTransferir').reset();
+        document.getElementById('transferMode').value = 'NOVA_WALLET';
+        syncTransferFieldsRequired();
+        resetRecipientLookup();
+    }
+    if (id === 'modal-retirar') {
+        resetWithdrawModal();
+    }
     document.getElementById(id).classList.add('open');
 };
 
@@ -493,120 +779,455 @@ window.closeModal = function(id) {
     document.getElementById(id).classList.remove('open');
 };
 
-// 5. RECARGAR WALLET
-document.getElementById('formDepositar').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const amount = parseFloat(document.getElementById('depositAmount').value);
-    const method = document.getElementById('depositMethod').value;
-    if (amount <= 0 || !currentUser) return;
+// 5. ENVIAR (NOVAWALLET POR ID + VERIFICACIÓN DE USUARIO + FACTURA PNG / TRANSFERENCIA BANCARIA)
+const transferModeSelect = document.getElementById('transferMode');
+const transferWalletIdInput = document.getElementById('transferWalletId');
+const recipientLookupBox = document.getElementById('recipientLookupBox');
 
-    try {
-        await updateDoc(doc(db, 'wallets', currentUser.uid), {
-            balance: increment(amount),
-            transactions: arrayUnion({
-                id: Date.now(),
-                type: 'in',
-                title: 'Recarga a Wallet',
-                detail: method,
-                amount,
-                date: getFormattedDate()
-            })
-        });
-        window.closeModal('modal-depositar');
-        e.target.reset();
-        showToast(`Recargaste ${formatMoney(amount)}`);
-    } catch (err) {
-        showToast('Error: ' + err.message);
-    }
+transferModeSelect.addEventListener('change', () => {
+    syncTransferFieldsRequired();
+    resetRecipientLookup();
 });
 
-// 6. ENVIAR A OTRO USUARIO DE LA WALLET
-document.getElementById('formTransferir').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const recipientUser = document.getElementById('transferRecipientUser').value.trim().toLowerCase();
-    const amount = parseFloat(document.getElementById('transferAmount').value);
-    const note = document.getElementById('transferNote').value.trim() || 'Envío Wallet';
+async function lookupWalletById(rawId) {
+    const formattedId = formatWalletId(rawId);
+    transferWalletIdInput.value = formattedId;
 
-    if (!currentUser || !userData) return;
-    if (recipientUser === userData.username) {
-        return showToast('No puedes enviarte saldo a tu mismo usuario');
+    if (!formattedId || formattedId.replace(/\s/g, '').length < 8) {
+        verifiedRecipient = null;
+        recipientLookupBox.className = 'recipient-check invalid';
+        recipientLookupBox.textContent = 'Ingresa un ID de Wallet válido (ej. 8563 2557 2836).';
+        return null;
     }
-    if (amount > userData.balance) {
-        return showToast('Saldo insuficiente');
+
+    if (userData && formattedId === userData.accountNumber) {
+        verifiedRecipient = null;
+        recipientLookupBox.className = 'recipient-check invalid';
+        recipientLookupBox.textContent = 'Ese ID corresponde a tu propia Wallet.';
+        return null;
     }
+
+    recipientLookupBox.className = 'recipient-check empty';
+    recipientLookupBox.textContent = 'Buscando usuario en NovaWallet...';
 
     try {
-        const q = query(collection(db, 'wallets'), where('username', '==', recipientUser));
+        const q = query(collection(db, 'wallets'), where('accountNumber', '==', formattedId));
         const snap = await getDocs(q);
 
         if (snap.empty) {
-            return showToast('Usuario destinatario no encontrado');
+            verifiedRecipient = null;
+            recipientLookupBox.className = 'recipient-check invalid';
+            recipientLookupBox.textContent = 'No se encontró ninguna Wallet con ese ID.';
+            return null;
         }
 
         const destDoc = snap.docs[0];
         const destData = destDoc.data();
-        const dateNow = getFormattedDate();
+        verifiedRecipient = {
+            id: destDoc.id,
+            username: destData.username,
+            accountNumber: destData.accountNumber
+        };
+
+        recipientLookupBox.className = 'recipient-check valid';
+        recipientLookupBox.textContent = `Usuario encontrado: @${destData.username} — ¿Es el destinatario correcto?`;
+        return verifiedRecipient;
+    } catch (err) {
+        console.error('Error buscando ID de Wallet:', err);
+        verifiedRecipient = null;
+        recipientLookupBox.className = 'recipient-check invalid';
+        recipientLookupBox.textContent = 'No se pudo verificar el ID de Wallet.';
+        return null;
+    }
+}
+
+document.getElementById('btnLookupWalletId').addEventListener('click', () => {
+    lookupWalletById(transferWalletIdInput.value);
+});
+
+transferWalletIdInput.addEventListener('blur', () => {
+    if (transferWalletIdInput.value.trim()) {
+        lookupWalletById(transferWalletIdInput.value);
+    }
+});
+
+function openInvoiceModal(invoice) {
+    lastInvoiceData = invoice;
+    document.getElementById('invoiceDateLabel').textContent = invoice.headerDate;
+    document.getElementById('invAmount').textContent = formatMoney(invoice.amount);
+    document.querySelector('.invoice-subtitle').textContent = invoice.subtitle || 'Comprobante NovaWallet';
+    document.getElementById('invRecipient').textContent = `${invoice.recipientLabel} (${invoice.walletIdLabel})`;
+    document.getElementById('invSender').textContent = `@${invoice.senderUsername}`;
+    document.getElementById('invDate').textContent = invoice.shortDate;
+    document.querySelector('.invoice-card-preview .invoice-row:nth-of-type(4) strong').textContent = invoice.channelLabel || 'NovaWallet';
+    document.getElementById('invNote').textContent = invoice.note;
+    document.getElementById('invTxCode').textContent = invoice.txCode;
+    window.openModal('modal-factura');
+}
+
+function downloadInvoiceImage(invoice) {
+    if (!invoice) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 760;
+    canvas.height = 940;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#0b1120';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = 'bold 20px "Segoe UI", sans-serif';
+    ctx.fillText(invoice.headerDate, 44, 56);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(44, 84, canvas.width - 88, 800, 24);
+    ctx.fill();
+
+    ctx.fillStyle = '#eef2ff';
+    ctx.beginPath();
+    ctx.arc(104, 152, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 24px "Segoe UI", sans-serif';
+    ctx.fillText('→', 92, 160);
+
+    ctx.font = 'bold 54px "Segoe UI", sans-serif';
+    ctx.fillText(formatMoney(invoice.amount), 76, 240);
+
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '22px "Segoe UI", sans-serif';
+    ctx.fillText(invoice.subtitle || 'Comprobante NovaWallet', 76, 280);
+
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(76, 315);
+    ctx.lineTo(canvas.width - 76, 315);
+    ctx.stroke();
+
+    const rows = [
+        ['Detalle / Destino', invoice.recipientLabel],
+        ['ID / Código', invoice.walletIdLabel],
+        ['Usuario', `@${invoice.senderUsername}`],
+        ['Fecha', invoice.shortDate],
+        ['Canal', invoice.channelLabel || 'NovaWallet'],
+        ['Información', String(invoice.note || '').slice(0, 38)],
+        ['Código de Transacción', invoice.txCode]
+    ];
+
+    let y = 370;
+    rows.forEach(([label, value]) => {
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '20px "Segoe UI", sans-serif';
+        ctx.fillText(label, 76, y);
+
+        ctx.fillStyle = '#111827';
+        ctx.font = label === 'Código de Transacción'
+            ? 'bold 20px monospace'
+            : 'bold 20px "Segoe UI", sans-serif';
+        const valStr = String(value || '');
+        const textWidth = ctx.measureText(valStr).width;
+        ctx.fillText(valStr, canvas.width - 76 - textWidth, y);
+
+        y += 65;
+    });
+
+    const link = document.createElement('a');
+    link.download = `Factura-NovaWallet-${invoice.txCode}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
+
+document.getElementById('btnDownloadInvoice').addEventListener('click', () => {
+    downloadInvoiceImage(lastInvoiceData);
+    showToast('Factura descargada en PNG');
+});
+
+document.getElementById('formTransferir').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser || !userData) return;
+
+    const mode = transferModeSelect.value;
+
+    if (mode === 'NOVA_WALLET') {
+        const amount = parseFloat(document.getElementById('transferNovaAmount').value);
+        const note = document.getElementById('transferNovaNote').value.trim() || 'Envío NovaWallet';
+
+        if (!amount || amount <= 0) {
+            return showToast('Ingresa un monto válido');
+        }
+        if (amount > Number(userData.balance || 0)) {
+            return showToast('Saldo insuficiente');
+        }
+
+        const recipient = verifiedRecipient || await lookupWalletById(transferWalletIdInput.value);
+        if (!recipient) {
+            return showToast('Verifica primero un ID de Wallet válido');
+        }
+
+        try {
+            const dateNow = getFormattedDate();
+            const shortDate = getInvoiceDateShort();
+            const headerDate = getInvoiceHeaderDate();
+            const txCode = generateTransactionCode();
+
+            const outTx = {
+                id: Date.now(),
+                type: 'out',
+                channel: 'wallet',
+                channelLabel: 'NovaWallet',
+                title: `Enviado a @${recipient.username}`,
+                recipientLabel: `@${recipient.username}`,
+                recipientAccountId: recipient.accountNumber,
+                senderUsername: userData.username,
+                detail: `ID: ${recipient.accountNumber} • ${note}`,
+                amount,
+                date: dateNow,
+                shortDate,
+                headerDate,
+                txCode
+            };
+
+            const inTx = {
+                id: Date.now() + 1,
+                type: 'in',
+                channel: 'wallet',
+                channelLabel: 'NovaWallet',
+                title: `Recibido de @${userData.username}`,
+                recipientLabel: `@${userData.username}`,
+                recipientAccountId: userData.accountNumber,
+                senderUsername: recipient.username,
+                detail: `ID origen: ${userData.accountNumber} • ${note}`,
+                amount,
+                date: dateNow,
+                shortDate,
+                headerDate,
+                txCode
+            };
+
+            await updateDoc(doc(db, 'wallets', currentUser.uid), {
+                balance: increment(-amount),
+                transactions: arrayUnion(outTx)
+            });
+
+            await updateDoc(doc(db, 'wallets', recipient.id), {
+                balance: increment(amount),
+                transactions: arrayUnion(inTx)
+            });
+
+            window.closeModal('modal-transferir');
+            e.target.reset();
+            resetRecipientLookup();
+            showToast(`Enviaste ${formatMoney(amount)} a @${recipient.username}`);
+            openInvoiceModal(buildInvoiceFromTx(outTx));
+        } catch (err) {
+            console.error('Error al enviar a NovaWallet:', err);
+            showToast('Error al enviar: ' + err.message);
+        }
+        return;
+    }
+
+    // Modo TRANSFERENCIA BANCARIA
+    const bank = document.getElementById('transferBank').value;
+    const accountNumber = document.getElementById('transferAccountNumber').value.trim();
+    const cedula = document.getElementById('transferCedula').value.trim();
+    const accountType = document.getElementById('transferAccountType').value;
+    const amount = parseFloat(document.getElementById('transferBankAmount').value);
+    const note = document.getElementById('transferBankNote').value.trim() || 'Transferencia bancaria';
+
+    if (!bank || !accountNumber || !cedula || !accountType) {
+        return showToast('Completa todos los datos bancarios');
+    }
+    if (!amount || amount <= 0) {
+        return showToast('Ingresa un monto válido');
+    }
+    if (amount > Number(userData.balance || 0)) {
+        return showToast('Saldo insuficiente');
+    }
+
+    try {
+        const txCode = generateTransactionCode();
+        const bankTx = {
+            id: Date.now(),
+            type: 'out',
+            channel: 'bank',
+            channelLabel: bank,
+            title: `Envío ${bank} (${accountType})`,
+            recipientLabel: `${bank} (${accountType})`,
+            recipientAccountId: `Cta ${accountNumber} • CI ${cedula}`,
+            senderUsername: userData.username,
+            detail: `Cta: ${accountNumber} • CI: ${cedula} • ${note}`,
+            amount,
+            date: getFormattedDate(),
+            shortDate: getInvoiceDateShort(),
+            headerDate: getInvoiceHeaderDate(),
+            txCode
+        };
 
         await updateDoc(doc(db, 'wallets', currentUser.uid), {
             balance: increment(-amount),
-            transactions: arrayUnion({
-                id: Date.now(),
-                type: 'out',
-                title: `Enviado a @${destData.username}`,
-                detail: note,
-                amount,
-                date: dateNow
-            })
+            transactions: arrayUnion(bankTx)
         });
-
-        await updateDoc(doc(db, 'wallets', destDoc.id), {
-            balance: increment(amount),
-            transactions: arrayUnion({
-                id: Date.now() + 1,
-                type: 'in',
-                title: `Recibido de @${userData.username}`,
-                detail: note,
-                amount,
-                date: dateNow
-            })
-        });
-
         window.closeModal('modal-transferir');
         e.target.reset();
-        showToast(`Enviaste ${formatMoney(amount)} a @${destData.username}`);
+        showToast(`Enviaste ${formatMoney(amount)} por ${bank}`);
+        openInvoiceModal(buildInvoiceFromTx(bankTx));
     } catch (err) {
         showToast('Error al enviar: ' + err.message);
     }
 });
 
-// 7. RETIRAR SALDO
-document.getElementById('formRetirar').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const amount = parseFloat(document.getElementById('withdrawAmount').value);
-    const dest = document.getElementById('withdrawBank').value.trim();
+// 6. RETIRAR (PERSONA FISICA CON CODIGO DE 6 DIGITOS O CUENTA BANCARIA)
+const withdrawMethodSelect = document.getElementById('withdrawMethod');
+const withdrawPersonFields = document.getElementById('withdrawPersonFields');
+const withdrawBankFields = document.getElementById('withdrawBankFields');
+const withdrawalCodeBox = document.getElementById('withdrawalCodeBox');
+const withdrawCodeDisplay = document.getElementById('withdrawCodeDisplay');
+const withdrawCodeMeta = document.getElementById('withdrawCodeMeta');
 
-    if (!currentUser || !userData) return;
-    if (amount > userData.balance) {
+withdrawMethodSelect.addEventListener('change', () => {
+    const method = withdrawMethodSelect.value;
+    generatedWithdrawCode = null;
+    withdrawalCodeBox.style.display = 'none';
+    withdrawCodeDisplay.textContent = '_ _ _ _ _ _';
+
+    if (method === 'PERSONA_FISICA') {
+        withdrawPersonFields.style.display = 'block';
+        withdrawBankFields.style.display = 'none';
+    } else if (method === 'CUENTA_BANCARIA') {
+        withdrawPersonFields.style.display = 'none';
+        withdrawBankFields.style.display = 'block';
+    } else {
+        withdrawPersonFields.style.display = 'none';
+        withdrawBankFields.style.display = 'none';
+    }
+});
+
+document.getElementById('btnNextWithdrawCode').addEventListener('click', () => {
+    const staff = document.getElementById('withdrawStaff').value;
+    const amount = parseFloat(document.getElementById('withdrawPersonAmount').value);
+
+    if (!staff) {
+        return showToast('Selecciona el personal disponible');
+    }
+    if (!amount || amount <= 0) {
+        return showToast('Ingresa un monto válido para retirar');
+    }
+    if (!userData || amount > Number(userData.balance || 0)) {
         return showToast('Saldo insuficiente');
     }
 
-    try {
-        await updateDoc(doc(db, 'wallets', currentUser.uid), {
-            balance: increment(-amount),
-            transactions: arrayUnion({
+    generatedWithdrawCode = generateSixDigitCode();
+    withdrawCodeDisplay.textContent = generatedWithdrawCode.split('').join(' ');
+    withdrawCodeMeta.textContent = `Personal: ${staff} • Monto: ${formatMoney(amount)}`;
+    withdrawalCodeBox.style.display = 'block';
+    showToast('Código de retiro de 6 dígitos generado');
+});
+
+document.getElementById('formRetirar').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser || !userData) return;
+
+    const method = withdrawMethodSelect.value;
+    if (!method) {
+        return showToast('Selecciona un método de retiro');
+    }
+
+    if (method === 'PERSONA_FISICA') {
+        const staff = document.getElementById('withdrawStaff').value;
+        const amount = parseFloat(document.getElementById('withdrawPersonAmount').value);
+
+        if (!staff) {
+            return showToast('Selecciona el personal disponible');
+        }
+        if (!generatedWithdrawCode) {
+            return showToast('Primero presiona Siguiente para generar el código de retiro');
+        }
+        if (!amount || amount <= 0 || amount > Number(userData.balance || 0)) {
+            return showToast('Monto inválido o saldo insuficiente');
+        }
+
+        try {
+            const txCode = generateTransactionCode();
+            const personTx = {
                 id: Date.now(),
                 type: 'out',
-                title: `Retiro (${dest})`,
-                detail: 'Retiro Wallet',
+                channel: 'withdraw',
+                channelLabel: 'Retiro Persona Física',
+                title: `Retiro Persona Física (${staff})`,
+                recipientLabel: staff,
+                recipientAccountId: `Código: ${generatedWithdrawCode}`,
+                withdrawCode: generatedWithdrawCode,
+                senderUsername: userData.username,
+                detail: `Código retiro: ${generatedWithdrawCode}`,
                 amount,
-                date: getFormattedDate()
-            })
-        });
-        window.closeModal('modal-retirar');
-        e.target.reset();
-        showToast(`Retiro de ${formatMoney(amount)} realizado`);
-    } catch (err) {
-        showToast('Error al retirar: ' + err.message);
+                date: getFormattedDate(),
+                shortDate: getInvoiceDateShort(),
+                headerDate: getInvoiceHeaderDate(),
+                txCode
+            };
+
+            await updateDoc(doc(db, 'wallets', currentUser.uid), {
+                balance: increment(-amount),
+                transactions: arrayUnion(personTx)
+            });
+            const codeUsed = generatedWithdrawCode;
+            window.closeModal('modal-retirar');
+            resetWithdrawModal();
+            showToast(`Retiro aprobado. Código: ${codeUsed}`);
+            openInvoiceModal(buildInvoiceFromTx(personTx));
+        } catch (err) {
+            showToast('Error al retirar: ' + err.message);
+        }
+        return;
+    }
+
+    if (method === 'CUENTA_BANCARIA') {
+        const accountNumber = document.getElementById('withdrawAccountNumber').value.trim();
+        const cedula = document.getElementById('withdrawCedula').value.trim();
+        const accountType = document.getElementById('withdrawAccountType').value;
+        const amount = parseFloat(document.getElementById('withdrawBankAmount').value);
+
+        if (!accountNumber || !cedula || !accountType) {
+            return showToast('Completa Nº de cuenta, Cédula y tipo de cuenta');
+        }
+        if (!amount || amount <= 0 || amount > Number(userData.balance || 0)) {
+            return showToast('Monto inválido o saldo insuficiente');
+        }
+
+        try {
+            const txCode = generateTransactionCode();
+            const bankWithdrawTx = {
+                id: Date.now(),
+                type: 'out',
+                channel: 'withdraw',
+                channelLabel: 'Retiro Bancario',
+                title: `Retiro Cuenta Bancaria (${accountType})`,
+                recipientLabel: `Cuenta ${accountType}`,
+                recipientAccountId: `Cta ${accountNumber} • CI ${cedula}`,
+                senderUsername: userData.username,
+                detail: `Cta: ${accountNumber} • CI: ${cedula}`,
+                amount,
+                date: getFormattedDate(),
+                shortDate: getInvoiceDateShort(),
+                headerDate: getInvoiceHeaderDate(),
+                txCode
+            };
+
+            await updateDoc(doc(db, 'wallets', currentUser.uid), {
+                balance: increment(-amount),
+                transactions: arrayUnion(bankWithdrawTx)
+            });
+            window.closeModal('modal-retirar');
+            resetWithdrawModal();
+            showToast(`Retiro de ${formatMoney(amount)} realizado`);
+            openInvoiceModal(buildInvoiceFromTx(bankWithdrawTx));
+        } catch (err) {
+            showToast('Error al retirar: ' + err.message);
+        }
     }
 });
 

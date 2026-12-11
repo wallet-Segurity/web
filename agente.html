@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NovaWallet - Panel de Agente de Soporte</title>
+    <link rel="stylesheet" href="agente.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <!-- PANTALLA DE LOGIN DEL AGENTE -->
+    <div id="agentLoginScreen" class="agent-auth-screen">
+        <div class="agent-auth-box">
+            <div class="agent-logo">
+                <i class="ph-fill ph-headset"></i>
+                <span>Soporte NovaWallet</span>
+            </div>
+            <p class="agent-subtitle">Acceso exclusivo para agentes de atención al cliente</p>
+
+            <form id="agentLoginForm">
+                <div class="form-group">
+                    <label>Usuario de Agente</label>
+                    <input type="text" id="agentUsername" placeholder="Ej: AGENTE2026" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Clave de Acceso</label>
+                    <input type="password" id="agentPassword" placeholder="••••••••" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-primary">Ingresar al Centro de Soporte</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PANEL DE ATENCIÓN AL CLIENTE -->
+    <div id="agentDashboard" class="agent-dashboard" style="display: none;">
+        <!-- BARRA SUPERIOR -->
+        <header class="agent-topbar">
+            <div class="agent-brand">
+                <i class="ph-fill ph-headset"></i>
+                <div>
+                    <h1>Centro de Soporte NovaWallet</h1>
+                    <span id="agentOperatorLabel">Agente: AGENTE2026 • En línea</span>
+                </div>
+            </div>
+            <div class="agent-topbar-actions">
+                <span class="badge-live" id="pendingChatsBadge">0 chats activos</span>
+                <button type="button" id="agentLogoutBtn" class="btn-logout">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Salir</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENEDOR PRINCIPAL DIVIDIDO -->
+        <div class="agent-workspace">
+            <!-- LISTA DE CHATS DE USUARIOS -->
+            <aside class="chat-sidebar">
+                <div class="sidebar-search">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="searchChatInput" placeholder="Buscar @usuario o ID Wallet...">
+                </div>
+                <div class="chat-filter-tabs">
+                    <button type="button" class="filter-chip active" data-filter="all">Todos</button>
+                    <button type="button" class="filter-chip" data-filter="pending">Pendientes</button>
+                </div>
+                <div id="userChatsList" class="user-chats-list">
+                    <div class="empty-state">Cargando conversaciones...</div>
+                </div>
+            </aside>
+
+            <!-- VENTANA DE CONVERSACIÓN -->
+            <section class="chat-conversation-panel">
+                <div id="noChatSelected" class="no-chat-selected">
+                    <i class="ph ph-chats-circle"></i>
+                    <h3>Selecciona un cliente</h3>
+                    <p>Elige un usuario de la lista izquierda para ver su consulta y responderle en tiempo real.</p>
+                </div>
+
+                <div id="activeChatContainer" class="active-chat-container" style="display: none;">
+                    <!-- CABECERA DEL CLIENTE -->
+                    <div class="chat-user-header">
+                        <div class="chat-user-info">
+                            <button type="button" id="backToChatsMobile" class="btn-back-mobile">
+                                <i class="ph ph-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h3 id="activeChatUsername">@usuario</h3>
+                                <span id="activeChatMeta">ID: 0000 0000 0000 • Saldo: $0.00</span>
+                            </div>
+                        </div>
+                        <button type="button" id="btnCloseTicket" class="btn-secondary-sm">
+                            <i class="ph ph-check-circle"></i> Marcar atendido
+                        </button>
+                    </div>
+
+                    <!-- MENSAJES DEL CHAT -->
+                    <div id="agentChatMessages" class="agent-chat-messages"></div>
+
+                    <!-- RESPUESTAS RÁPIDAS DEL AGENTE -->
+                    <div class="quick-replies-bar">
+                        <button type="button" class="quick-reply-chip" data-reply="Hola, soy tu agente de soporte NovaWallet. ¿En qué puedo ayudarte hoy?">
+                            Saludo de agente
+                        </button>
+                        <button type="button" class="quick-reply-chip" data-reply="Para transferir tu saldo desde Zenith a NovaWallet, indícame tu usuario de Zenith y el monto a acreditar.">
+                            Retiro de Zenith
+                        </button>
+                        <button type="button" class="quick-reply-chip" data-reply="He revisado tu cuenta y tu saldo está operativo. ¿Deseas que verifiquemos algún movimiento específico?">
+                            Revisión de saldo
+                        </button>
+                        <button type="button" class="quick-reply-chip" data-reply="Tu solicitud ha sido resuelta. ¡Gracias por usar NovaWallet!">
+                            Cierre de caso
+                        </button>
+                    </div>
+
+                    <!-- CAJA PARA ENVIAR RESPUESTA -->
+                    <form id="agentReplyForm" class="agent-reply-form">
+                        <input
+                            type="text"
+                            id="agentReplyInput"
+                            placeholder="Escribe tu respuesta para el cliente..."
+                            autocomplete="off"
+                            required
+                        >
+                        <button type="submit" class="btn-send-reply">
+                            <i class="ph-bold ph-paper-plane-right"></i>
+                            <span>Enviar</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Mensaje</div>
+
+    <script type="module" src="agente.js"></script>
+</body>
+</html>

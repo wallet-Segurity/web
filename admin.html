@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NovaWallet Admin - Panel de Control</title>
+    <link rel="stylesheet" href="admin.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <!-- PANTALLA DE LOGIN ADMIN (USUARIO + CONTRASEÑA EN FIRESTORE) -->
+    <div id="adminAuthScreen" class="auth-screen">
+        <div class="auth-box">
+            <div class="logo center-logo">
+                <i class="ph-fill ph-shield-check"></i>
+                <span>NovaWallet Admin</span>
+            </div>
+            <p class="auth-subtitle">Acceso restringido a administración de carteras</p>
+
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="adminUsername" placeholder="Ej: JEREMY2078" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="adminPassword" placeholder="Tu contraseña" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-primary">Entrar al Panel</button>
+            </form>
+
+            <p class="auth-switch">
+                <a href="index.html">Volver a NovaWallet</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- PANEL PRINCIPAL ADMIN -->
+    <div id="adminApp" class="admin-layout" style="display: none;">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="ph-fill ph-shield-check"></i>
+                <span>NovaWallet Admin</span>
+            </div>
+
+            <div class="admin-profile">
+                <small>Administrador</small>
+                <strong id="adminUserLabel">@jeremy2078</strong>
+            </div>
+
+            <ul class="side-menu">
+                <li class="active" data-section="resumen">
+                    <i class="ph ph-chart-bar"></i>
+                    <span>Resumen</span>
+                </li>
+                <li data-section="recargas">
+                    <i class="ph ph-clock-countdown"></i>
+                    <span>RECARGA PENDIENTE</span>
+                    <span id="pendingBadgeCount" class="nav-count-badge">0</span>
+                </li>
+                <li data-section="wallets">
+                    <i class="ph ph-users"></i>
+                    <span>Wallets y Saldo</span>
+                </li>
+                <li data-section="tarjetas">
+                    <i class="ph ph-credit-card"></i>
+                    <span>Tarjetas</span>
+                </li>
+                <li data-section="movimientos">
+                    <i class="ph ph-list-checks"></i>
+                    <span>Movimientos</span>
+                </li>
+                <li id="adminLogoutBtn" class="logout-btn">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Cerrar sesión</span>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <div>
+                    <p class="muted">Control en tiempo real</p>
+                    <h2 id="sectionTitle">Resumen General</h2>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="btn-secondary" id="refreshDataBtn">
+                        <i class="ph ph-arrows-clockwise"></i> Actualizar
+                    </button>
+                    <a href="index.html" class="btn-outline-link">
+                        <i class="ph ph-wallet"></i> Ver Wallet
+                    </a>
+                </div>
+            </header>
+
+            <!-- MÉTRICAS / RESUMEN -->
+            <section id="sec-resumen" class="admin-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Wallets registradas</span>
+                        <h3 id="statTotalUsers">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Saldo total en sistema</span>
+                        <h3 id="statTotalBalance">$0.00</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">RECARGA PENDIENTE</span>
+                        <h3 id="statPendingRecargas">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Tarjetas apagadas (OFF)</span>
+                        <h3 id="statFrozenCards">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Bloqueadas permanente</span>
+                        <h3 id="statBlockedCards">0</h3>
+                    </div>
+                </div>
+
+                <div class="panel-box">
+                    <div class="panel-head">
+                        <h3>Últimos movimientos globales</h3>
+                    </div>
+                    <div id="globalRecentTxs" class="table-wrap"></div>
+                </div>
+            </section>
+
+            <!-- RECARGA PENDIENTE -->
+            <section id="sec-recargas" class="admin-section">
+                <div class="panel-box">
+                    <div class="panel-head flex-between">
+                        <h3>RECARGA PENDIENTE</h3>
+                        <div class="bot-url-inline">
+                            <input type="text" id="adminBotUrlInput" class="search-input" placeholder="http://localhost:3001">
+                            <button type="button" id="saveAdminBotUrlBtn" class="btn-secondary">Guardar URL Bot</button>
+                        </div>
+                    </div>
+                    <div id="pendingRecargasContainer" class="table-wrap"></div>
+                </div>
+
+                <div class="panel-box" style="margin-top: 1.2rem;">
+                    <div class="panel-head">
+                        <h3>Historial de recargas (RECARGA EXITOSO / REVERSO)</h3>
+                    </div>
+                    <div id="historyRecargasContainer" class="table-wrap"></div>
+                </div>
+            </section>
+
+            <!-- WALLETS Y SALDO -->
+            <section id="sec-wallets" class="admin-section">
+                <div class="panel-box">
+                    <div class="panel-head flex-between">
+                        <h3>Usuarios y saldos</h3>
+                        <input type="text" id="searchWalletInput" class="search-input" placeholder="Buscar por @usuario o ID Wallet...">
+                    </div>
+                    <div id="walletsTableContainer" class="table-wrap"></div>
+                </div>
+            </section>
+
+            <!-- TARJETAS -->
+            <section id="sec-tarjetas" class="admin-section">
+                <div class="panel-box">
+                    <div class="panel-head">
+                        <h3>Estado y control de tarjetas virtuales</h3>
+                    </div>
+                    <div id="cardsTableContainer" class="table-wrap"></div>
+                </div>
+            </section>
+
+            <!-- MOVIMIENTOS -->
+            <section id="sec-movimientos" class="admin-section">
+                <div class="panel-box">
+                    <div class="panel-head flex-between">
+                        <h3>Todos los movimientos</h3>
+                        <select id="filterTxChannel" class="filter-select">
+                            <option value="ALL">Todos los canales</option>
+                            <option value="wallet">Wallet / Envíos</option>
+                            <option value="bank">Bancos</option>
+                            <option value="withdraw">Retiros</option>
+                            <option value="card">Tarjeta</option>
+                        </select>
+                    </div>
+                    <div id="allMovementsContainer" class="table-wrap"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL AJUSTAR / RECARGAR SALDO -->
+    <div class="modal-overlay" id="modal-ajuste-saldo">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Ajustar Saldo de Wallet</h3>
+                <button class="close-modal" onclick="closeAdminModal('modal-ajuste-saldo')">&times;</button>
+            </div>
+            <form id="formAjusteSaldo">
+                <input type="hidden" id="adjustTargetUid">
+                <p class="muted mb-1">Usuario: <strong id="adjustTargetUsername">@usuario</strong> — Saldo actual: <strong id="adjustCurrentBalance">$0.00</strong></p>
+
+                <div class="form-group">
+                    <label>Operación</label>
+                    <select id="adjustOperation" required>
+                        <option value="ADD">Recargar / Sumar saldo (+)</option>
+                        <option value="SUB">Descontar / Restar saldo (-)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Monto ($)</label>
+                    <input type="number" id="adjustAmount" step="0.01" min="0.01" placeholder="Ej: 10.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Motivo / Descripción</label>
+                    <input type="text" id="adjustReason" placeholder="Ej: Recarga administrativa / Bono" required>
+                </div>
+
+                <button type="submit" class="btn-primary">Guardar Ajuste de Saldo</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Mensaje</div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>
