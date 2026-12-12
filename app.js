@@ -37,6 +37,7 @@ const BOT_OTP_URL = "https://confused-trowel-owl.ngrok-free.dev/send-otp";
 const SUPPORT_WELCOME_TEXT = "HOLA BIENVENIIDOS A CHAT EN QUE TE PUEDO AYUDAR";
 const SUPPORT_AGENT_REPLY = "EN BREVE SE LE CONECTARA CON UN AGENTE";
 const SUPPORT_OTHER_REPLY = "OTRO: ESCRIBA SU PROBLEMA";
+const INACTIVITY_LOGOUT_MS = 5 * 60 * 1000; // 5 minutos de inactividad real
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -52,6 +53,75 @@ let isVerifyingOtp = false;
 let generatedWithdrawCode = null;
 let verifiedRecipient = null;
 let lastInvoiceData = null;
+let inactivityTimeoutId = null;
+let lastActivityUpdate = 0;
+
+function clearSessionTimer() {
+    if (inactivityTimeoutId) {
+        clearTimeout(inactivityTimeoutId);
+        inactivityTimeoutId = null;
+    }
+}
+
+function resetSessionTimer(force = false) {
+    if (!currentUser) {
+        clearSessionTimer();
+        return;
+    }
+    const now = Date.now();
+    // Evita reiniciar el temporizador cientos de veces por segundo en mousemove
+    if (!force && now - lastActivityUpdate < 1000) return;
+    lastActivityUpdate = now;
+
+    clearSessionTimer();
+    inactivityTimeoutId = setTimeout(async () => {
+        if (!currentUser) return;
+        // Si la pestaña está oculta, espera hasta que vuelva a estar visible o haya actividad
+        if (document.hidden) {
+            resetSessionTimer(true);
+            return;
+        }
+        try {
+            await signOut(auth);
+        } catch (_) {}
+        showToast('Sesión cerrada por 5 minutos de inactividad');
+    }, INACTIVITY_LOGOUT_MS);
+}
+
+function bindActivityTarget(target) {
+    if (!target || typeof target.addEventListener !== 'function') return;
+    ['pointerdown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach((evtName) => {
+        target.addEventListener(evtName, () => {
+            if (currentUser) resetSessionTimer();
+        }, { passive: true });
+    });
+}
+
+bindActivityTarget(window);
+bindActivityTarget(document);
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && currentUser) {
+        resetSessionTimer(true);
+    }
+});
+
+// Si el usuario está jugando dentro del iframe de juego2.html, también cuenta como actividad
+const juegoFrame = document.getElementById('juego2Frame');
+if (juegoFrame) {
+    const attachIframeListeners = () => {
+        try {
+            const win = juegoFrame.contentWindow;
+            const docFrame = juegoFrame.contentDocument;
+            if (win) bindActivityTarget(win);
+            if (docFrame) bindActivityTarget(docFrame);
+        } catch (_) {
+            // Si el iframe es de otro origen, se ignora sin romper el script
+        }
+    };
+    juegoFrame.addEventListener('load', attachIframeListeners);
+    attachIframeListeners();
+}
 
 function detectDevice() {
     const ua = navigator.userAgent.toLowerCase();
@@ -359,6 +429,12 @@ async function verifySixDigitCode(enteredCode) {
 
 // 4. SESIÓN Y ESCUCHA EN TIEMPO REAL
 document.getElementById('logoutBtn').addEventListener('click', () => {
+    clearSessionTimer();
+    signOut(auth);
+});
+
+document.getElementById('accountLogoutRedBtn').addEventListener('click', () => {
+    clearSessionTimer();
     signOut(auth);
 });
 
@@ -367,9 +443,12 @@ onAuthStateChanged(auth, (user) => {
         currentUser = user;
         document.getElementById('authScreen').style.display = 'none';
         document.getElementById('appContainer').style.display = 'flex';
+        resetSessionTimer(true);
         listenWalletData(user.uid);
     } else {
         currentUser = null;
+        userData = null;
+        clearSessionTimer();
         if (unsubscribeUser) {
             unsubscribeUser();
             unsubscribeUser = null;
@@ -436,6 +515,19 @@ window.openTransactionInvoice = function(txId) {
     openInvoiceModal(buildInvoiceFromTx(tx));
 };
 
+function renderAccountSection() {
+    if (!userData) return;
+    const accEl = document.getElementById('profileAccountNumber');
+    const phoneEl = document.getElementById('profilePhone');
+    const moneyEl = document.getElementById('profileMoney');
+
+    if (accEl) accEl.textContent = userData.accountNumber || '0000 0000 0000';
+    if (phoneEl) phoneEl.textContent = userData.phone || 'No registrado';
+    if (moneyEl) {
+        moneyEl.textContent = hideBalance ? '$ ••••••' : formatMoney(userData.balance);
+    }
+}
+
 function renderWallet() {
     if (!userData) return;
 
@@ -452,6 +544,8 @@ function renderWallet() {
         balanceEl.textContent = formatMoney(userData.balance);
         eyeIcon.className = 'ph ph-eye';
     }
+
+    renderAccountSection();
 
     const isPermanent = Boolean(userData.cardPermanentBlocked);
     const isOff = Boolean(userData.cardFrozen);
@@ -715,6 +809,9 @@ window.switchTab = function(tabName) {
     });
     if (tabName === 'soporte') {
         renderSupportChat();
+    }
+    if (tabName === 'cuenta') {
+        renderAccountSection();
     }
 };
 

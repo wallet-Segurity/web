@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minijuego Admin — Canjes, Directo Real, Cofre y Eventos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: linear-gradient(155deg, #1a0926 0%, #2d123d 55%, #12081a 100%);
+      color: #ffffff;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .admin-wrap {
+      width: 100%;
+      max-width: 940px;
+      background: rgba(24, 10, 36, 0.94);
+      border: 2px solid #f5b935;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(253, 224, 71, 0.25);
+      padding-bottom: 12px;
+    }
+
+    .admin-head h1 {
+      font-size: 1.25rem;
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    .db-pill {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.16);
+      border: 1px solid #4ade80;
+      color: #86efac;
+    }
+
+    .back-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #d8b4fe;
+      font-weight: 800;
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      color: #4ade80;
+      font-weight: 900;
+    }
+
+    .panel-section {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-section h2 {
+      font-size: 0.98rem;
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    .redeem-tiers-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tier-edit-row {
+      display: grid;
+      grid-template-columns: minmax(130px, 1.2fr) minmax(130px, 1.3fr) minmax(95px, 0.8fr) auto;
+      gap: 8px;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      border-radius: 11px;
+      padding: 9px 10px;
+    }
+
+    .tier-edit-meta {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      grid-column: 1 / -1;
+      font-weight: 700;
+    }
+
+    .create-tier-box {
+      background: rgba(74, 222, 128, 0.08);
+      border: 1px dashed rgba(74, 222, 128, 0.55);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .create-tier-title {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .live-stream-card {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .live-stream-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid #f87171;
+      color: #fecaca;
+      font-size: 0.74rem;
+      font-weight: 900;
+    }
+
+    .live-stream-meta {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      line-height: 1.35;
+    }
+
+    .admin-live-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(46px, 1fr));
+      gap: 6px;
+      background: linear-gradient(180deg, #f9eccb 0%, #ead29f 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px;
+      max-width: 390px;
+    }
+
+    .admin-live-cell {
+      background: rgba(255, 250, 236, 0.92);
+      border: 1px solid rgba(154, 85, 8, 0.3);
+      border-radius: 7px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .admin-live-cell svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .event-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(253, 224, 71, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-box-title {
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #fde047;
+    }
+
+    .event-box-desc {
+      font-size: 0.76rem;
+      color: #e9d5ff;
+      line-height: 1.3;
+    }
+
+    .row-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid #f5b935;
+      background: #12061c;
+      color: #ffffff;
+      font-weight: 800;
+      min-width: 90px;
+      flex: 1;
+      outline: none;
+    }
+
+    button {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #261000;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #f87171 0%, #b91c1c 100%);
+      color: #ffffff;
+    }
+
+    .results-box {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: #bae6fd;
+      font-weight: 800;
+    }
+
+    .result-bar-item {
+      position: relative;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .result-bar-item.leader {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.12);
+    }
+
+    .result-bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: rgba(56, 189, 248, 0.22);
+      z-index: 0;
+      transition: width 0.25s ease;
+    }
+
+    .result-bar-item.leader .result-bar-fill {
+      background: rgba(74, 222, 128, 0.24);
+    }
+
+    .result-bar-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .log-msg {
+      min-height: 22px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    @media (max-width: 720px) {
+      .tier-edit-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <div class="admin-head">
+      <div>
+        <h1>🛠️ MINIJUEGO ADMIN — CANJES, DIRECTO REAL, COFRE &amp; EVENTOS</h1>
+        <span class="db-pill">🗄️ BD: bancomovil-421ff</span>
+      </div>
+      <a class="back-btn" href="juego2.html?desde=minijuego">← Volver a Juego 2</a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-label">JUGADORES REALES EN DIRECTO</span>
+        <span class="stat-val" id="adminRealPlayersCount">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">COFRE EN LÍNEA ACTUAL</span>
+        <span class="stat-val" id="adminChestPool">0 PTS</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">DAÑO ACTUAL DE BOMBA</span>
+        <span class="stat-val" id="adminBombPenaltyVal">-10 PTS</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">PRÓXIMO SORTEO (CADA 2 MIN)</span>
+        <span class="stat-val" id="adminCycleTimer">02:00</span>
+      </div>
+    </div>
+
+    <!-- ADMINISTRAR, EDITAR Y CREAR CANJES -->
+    <section class="panel-section">
+      <h2>💵 Administrar Canjes (Editar Puntos y Dinero + Crear Nuevo Canje)</h2>
+      <div class="redeem-tiers-editor" id="redeemTiersEditor"></div>
+
+      <div class="create-tier-box">
+        <div class="create-tier-title">➕ Crear un Nuevo Canje</div>
+        <div class="row-controls">
+          <input type="text" id="newTierLabelInput" maxlength="40" placeholder="Nombre (ej. 150 TRILLONES)" />
+          <input type="number" id="newTierTrillionsInput" min="0.1" step="0.1" placeholder="Trillones (ej. 150)" />
+          <input type="number" id="newTierUsdInput" min="0.01" step="0.01" placeholder="Dinero USD (ej. 1.20)" />
+          <button type="button" class="btn-green" id="createTierBtn">➕ Crear Canje</button>
+        </div>
+        <div class="row-controls">
+          <button type="button" class="btn-gold" id="saveAllTiersBtn">💾 Guardar Cambios de Canjes</button>
+          <button type="button" class="btn-red" id="resetDefaultTiersBtn">↺ Restaurar Base (1T–100T)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>🔴 Visor en Directo — Jugadores Reales (Sin Bots)</h2>
+      <div class="live-stream-card">
+        <div class="live-stream-top">
+          <span class="live-badge">🔴 EN DIRECTO</span>
+          <select id="adminWatchRealSelect" style="max-width:260px;">
+            <option value="">Esperando jugadores reales...</option>
+          </select>
+        </div>
+        <div class="live-stream-meta" id="adminLivePlayerInfo">
+          No hay jugadores reales activos en este momento.
+        </div>
+        <div class="admin-live-board" id="adminLivePlayerBoard"></div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>👑🤴 Anuncio en Vivo de Admin (Dura 10 Segundos)</h2>
+      <div class="row-controls">
+        <input type="text" id="adminBroadcastInput" maxlength="140" placeholder="Escribe un mensaje para todos (desaparece a los 10s)..." />
+        <button type="button" class="btn-gold" id="sendAdminBroadcastBtn">📢 Enviar Anuncio (10s)</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>🗳️ Votaciones en Vivo (Los Bots Votan 1 Vez Tras 5s)</h2>
+      <div class="row-controls">
+        <input type="text" id="pollQuestionInput" maxlength="120" placeholder="Pregunta (ej. ¿Qué evento activamos?)" value="¿Qué evento activamos ahora?" />
+        <input type="number" id="pollDurationInput" min="10" max="600" placeholder="Segundos" value="60" style="max-width:110px;" />
+        <input type="number" id="pollBotCountInput" min="1" max="500" placeholder="Bots (ej. 300)" value="300" style="max-width:120px;" />
+      </div>
+      <div class="row-controls">
+        <input type="text" id="pollOptionsInput" maxlength="180" placeholder="Opciones separadas por coma (ej. Crazy Hour, Danger, Christmas)" value="🤪 Crazy Hour, 💣 Danger, 🎄 Christmas" />
+        <button type="button" class="btn-green" id="startPollBtn">🗳️ Iniciar Votación</button>
+        <button type="button" class="btn-red" id="stopPollBtn">Cerrar</button>
+      </div>
+
+      <div class="results-box" id="pollResultsBox">
+        <div class="results-meta">
+          <span id="pollResultsStatus">Estado: Sin votación activa</span>
+          <span id="pollResultsBotsCount">Bots: 0 / 0 • Total: 0 votos</span>
+        </div>
+        <div id="pollResultsQuestion" style="font-size:0.88rem;font-weight:900;color:#fde047;"></div>
+        <div id="pollResultsBars" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div id="pollResultsLastVoter" style="font-size:0.75rem;color:#cbd5e1;"></div>
+        <div class="row-controls" style="margin-top:4px;">
+          <button type="button" class="btn-green" id="applyWinningOptionBtn">⚡ Activar Opción Ganadora</button>
+          <button type="button" class="btn-red" id="clearPollResultsBtn">🗑️ Limpiar Resultados</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>1. Eventos en Vivo (Aparecen abajo con emoji y duración)</h2>
+      <div class="event-grid">
+        <div class="event-box">
+          <div class="event-box-title">🍀 Luck (Suerte y Multiplicador)</div>
+          <div class="event-box-desc">Define cuánto multiplica (1–100, o vacío para azar) y cuántos segundos dura.</div>
+          <div class="row-controls">
+            <input type="number" id="luckMultInput" min="1" max="100" placeholder="Mult (1-100)" value="25" />
+            <input type="number" id="luckSecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+          </div>
+          <div class="row-controls">
+            <button type="button" class="btn-green" id="activateLuckEventBtn">Activar 🍀 Luck</button>
+            <button type="button" class="btn-red" id="stopLuckEventBtn">Apagar</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-box-title">🤪 Crazy Hour</div>
+          <div class="event-box-desc">Las frutas pueden cambiar a cualquier otra fruta durante la duración indicada.</div>
+          <div class="row-controls">
+            <input type="number" id="crazySecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+            <button type="button" class="btn-gold" id="activateCrazyEventBtn">Activar 🤪</button>
+            <button type="button" class="btn-red" id="stopCrazyEventBtn">Apagar</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-box-title">💣 Danger (Bomba Aleatoria 5 a ∞)</div>
+          <div class="event-box-desc">Elige mínimo (desde 5) y máximo (ej. 100 o más) para quitar puntos al azar.</div>
+          <div class="row-controls">
+            <input type="number" id="bombPenaltyInput" min="5" step="1" placeholder="Mín (desde 5)" value="5" />
+            <input type="number" id="bombMaxInput" min="5" step="1" placeholder="Máx (ej. 100)" value="100" />
+            <input type="number" id="dangerSecInput" min="5" max="3600" placeholder="Segs" value="60" style="max-width:86px;" />
+          </div>
+          <div class="row-controls">
+            <button type="button" class="btn-green" id="saveBombPenaltyBtn">🎲 Sortear / Guardar 💣</button>
+            <button type="button" class="btn-gold" id="activateDangerEventBtn">Activar 💣</button>
+            <button type="button" class="btn-red" id="stopDangerEventBtn">Apagar</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-box-title">🎄❄️ Christmas (Nieve y x5)</div>
+          <div class="event-box-desc">Decoración navideña, nieve cayendo y bolas de nieve que multiplican x5 en fruta.</div>
+          <div class="row-controls">
+            <input type="number" id="christmasSecInput" min="5" max="3600" placeholder="Segundos" value="90" />
+            <button type="button" class="btn-green" id="activateChristmasEventBtn">Activar 🎄❄️</button>
+            <button type="button" class="btn-red" id="stopChristmasEventBtn">Apagar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>2. Administrar y Quitar Puntos del Cofre en Línea</h2>
+      <div class="row-controls">
+        <input type="number" id="chestAmountInput" min="0" placeholder="Ej. 5000 o puntos a quitar" />
+        <button type="button" class="btn-green" id="setChestBtn">Guardar Saldo Cofre</button>
+        <button type="button" class="btn-red" id="subtractChestBtn">➖ Quitar Puntos</button>
+        <button type="button" class="btn-gold" id="addChest100Btn">+1.000 PTS al Cofre</button>
+        <button type="button" class="btn-red" id="resetChest5Btn">Reiniciar Cofre a 5 PTS</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>3. Sorteo de Suerte X1 hasta X100 (Cada 2 Minutos)</h2>
+      <div class="row-controls">
+        <input type="number" id="customLuckNumInput" min="1" max="100" placeholder="Número 1 al 100 (opcional)" />
+        <button type="button" class="btn-gold" id="forceCycleResetBtn">🎲 Sortear / Aplicar Ahora</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>4. Lanzar Celebración y Regalo (+50 PTS a Todos)</h2>
+      <div class="row-controls">
+        <input type="text" id="winnerNameInput" placeholder="Nombre ganador (ej. Andy)" value="Andy" />
+        <input type="number" id="giftAmountInput" min="1" placeholder="Premio cofre" value="500" />
+        <button type="button" class="btn-gold" id="triggerPartyBtn">🎉 Disparar Anuncio +50 PTS</button>
+      </div>
+    </section>
+
+    <div class="log-msg" id="adminLog">Listo para administrar en tiempo real (bancomovil-421ff).</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const bancoMovilConfig = {
+      apiKey: "AIzaSyAAQ4f1wD8W3WOoZANRO5KvOJW2gfP_wwE",
+      authDomain: "bancomovil-421ff.firebaseapp.com",
+      projectId: "bancomovil-421ff",
+      storageBucket: "bancomovil-421ff.firebasestorage.app",
+      messagingSenderId: "280973267975",
+      appId: "1:280973267975:web:c99d0bc0cd665faee346a2",
+      measurementId: "G-LJH4R34Y63"
+    };
+
+    const app = initializeApp(bancoMovilConfig);
+    const db = getFirestore(app);
+    const liveChestDocRef = doc(db, "artifacts", "bancomovil-421ff", "public", "juego2_chest");
+
+    const TRILLION = 1_000_000_000_000;
+    const DEFAULT_REDEEM_TIERS = [
+      { id: "1t", label: "1 TRILLÓN", points: 1 * TRILLION, usd: 0.05 },
+      { id: "2t", label: "2 TRILLONES", points: 2 * TRILLION, usd: 0.10 },
+      { id: "5t", label: "5 TRILLONES", points: 5 * TRILLION, usd: 0.20 },
+      { id: "30t", label: "30 TRILLONES", points: 30 * TRILLION, usd: 0.40 },
+      { id: "80t", label: "80 TRILLONES", points: 80 * TRILLION, usd: 0.60 },
+      { id: "100t", label: "100 TRILLONES", points: 100 * TRILLION, usd: 0.90 }
+    ];
+
+    let redeemTiers = DEFAULT_REDEEM_TIERS.map((t) => ({ ...t }));
+
+    const CYCLE_DURATION_MS = 2 * 60 * 1000;
+    const REAL_PLAYER_ACTIVE_WINDOW_MS = 2 * 60 * 1000;
+    const CYCLE_RESET_KEY = "hub_minijuegos_x100_cycle_start_v1";
+    const CYCLE_MULT_KEY = "hub_minijuegos_x100_drawn_mult_v1";
+    const LOCAL_POLL_KEY = "hub_minijuegos_live_poll_v1";
+    const BOMB_PENALTY_STORAGE_KEY = "hub_minijuegos_bomb_penalty_v1";
+    const BOMB_MAX_STORAGE_KEY = "hub_minijuegos_bomb_max_v1";
+    const MIN_BOMB_PENALTY = 5;
+    const DEFAULT_BOMB_PENALTY = 10;
+    const MAX_CHEST_POOL = 1000000;
+
+    const SYMBOL_SVGS = {
+      diamond: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#311042" stroke="#fde047" stroke-width="2.5"/><polygon points="20,16 44,16 54,28 32,52 10,28" fill="#38bdf8" stroke="#fef08a" stroke-width="2"/><polygon points="20,16 32,28 44,16" fill="#bae6fd"/></svg>`,
+      chest: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#451a03" stroke="#fbbf24" stroke-width="2.5"/><rect x="14" y="24" width="36" height="24" rx="5" fill="#d97706" stroke="#fde68a" stroke-width="2"/><path d="M14 26 C14 16 50 16 50 26 Z" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/><rect x="28" y="28" width="8" height="12" rx="2" fill="#fde047"/></svg>`,
+      wild: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#16a34a" stroke="#86efac" stroke-width="2.5"/><path d="M20 38 C20 22 25 16 32 16 C39 16 44 22 44 38 L48 43 H16 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><circle cx="32" cy="46" r="4.5" fill="#f97316"/></svg>`,
+      scatter: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.5"/><polygon points="32,12 37,25 51,26 40,35 43,49 32,41 21,49 24,35 13,26 27,25" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/></svg>`,
+      seven: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/><path d="M17 17 H47 L31 49 H22 L36 24 H17 Z" fill="#fde047" stroke="#ea580c" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+      pineapple: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="38" rx="15" ry="19" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><path d="M32 6 L24 18 L32 15 L40 18 Z" fill="#16a34a"/></svg>`,
+      strawberry: `<svg viewBox="0 0 64 64"><path d="M16 24 C16 17 48 17 48 24 C50 38 40 53 32 55 C24 53 14 38 16 24 Z" fill="#f43f5e" stroke="#be123c" stroke-width="2"/><path d="M22 18 L32 23 L42 18 L35 13 L29 13 Z" fill="#22c55e"/></svg>`,
+      cherry: `<svg viewBox="0 0 64 64"><circle cx="21" cy="43" r="10" fill="#dc2626"/><circle cx="43" cy="44" r="10" fill="#ef4444"/><path d="M22 38 Q26 16 44 12" stroke="#16a34a" stroke-width="3.5" fill="none"/></svg>`,
+      raspberry: `<svg viewBox="0 0 64 64"><circle cx="23" cy="24" r="7" fill="#e11d48"/><circle cx="39" cy="24" r="7" fill="#be123c"/><circle cx="31" cy="34" r="7.5" fill="#e11d48"/><circle cx="31" cy="46" r="7" fill="#9f1239"/></svg>`,
+      banana: `<svg viewBox="0 0 64 64"><path d="M14 44 C26 48 44 36 49 14 C52 24 46 48 24 52 C17 53 12 49 14 44 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/></svg>`,
+      grape: `<svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="8" fill="#9333ea"/><circle cx="38" cy="22" r="8" fill="#7e22ce"/><circle cx="31" cy="34" r="8.5" fill="#a855f7"/><circle cx="31" cy="47" r="7.5" fill="#6b21a8"/></svg>`,
+      watermelon: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="34" rx="22" ry="16" fill="#22c55e" stroke="#14532d" stroke-width="2"/><path d="M22 20 Q26 34 22 48 M42 20 Q38 34 42 48" stroke="#15803d" stroke-width="3.5" fill="none"/></svg>`
+    };
+
+    const redeemTiersEditorEl = document.getElementById("redeemTiersEditor");
+    const newTierLabelInput = document.getElementById("newTierLabelInput");
+    const newTierTrillionsInput = document.getElementById("newTierTrillionsInput");
+    const newTierUsdInput = document.getElementById("newTierUsdInput");
+    const createTierBtn = document.getElementById("createTierBtn");
+    const saveAllTiersBtn = document.getElementById("saveAllTiersBtn");
+    const resetDefaultTiersBtn = document.getElementById("resetDefaultTiersBtn");
+
+    const adminRealPlayersCountEl = document.getElementById("adminRealPlayersCount");
+    const adminWatchRealSelect = document.getElementById("adminWatchRealSelect");
+    const adminLivePlayerInfoEl = document.getElementById("adminLivePlayerInfo");
+    const adminLivePlayerBoardEl = document.getElementById("adminLivePlayerBoard");
+
+    const adminChestPoolEl = document.getElementById("adminChestPool");
+    const adminBombPenaltyValEl = document.getElementById("adminBombPenaltyVal");
+    const adminCycleTimerEl = document.getElementById("adminCycleTimer");
+    const adminLogEl = document.getElementById("adminLog");
+
+    const adminBroadcastInput = document.getElementById("adminBroadcastInput");
+    const sendAdminBroadcastBtn = document.getElementById("sendAdminBroadcastBtn");
+
+    const pollQuestionInput = document.getElementById("pollQuestionInput");
+    const pollDurationInput = document.getElementById("pollDurationInput");
+    const pollBotCountInput = document.getElementById("pollBotCountInput");
+    const pollOptionsInput = document.getElementById("pollOptionsInput");
+    const startPollBtn = document.getElementById("startPollBtn");
+    const stopPollBtn = document.getElementById("stopPollBtn");
+
+    const pollResultsStatusEl = document.getElementById("pollResultsStatus");
+    const pollResultsBotsCountEl = document.getElementById("pollResultsBotsCount");
+    const pollResultsQuestionEl = document.getElementById("pollResultsQuestion");
+    const pollResultsBarsEl = document.getElementById("pollResultsBars");
+    const pollResultsLastVoterEl = document.getElementById("pollResultsLastVoter");
+    const applyWinningOptionBtn = document.getElementById("applyWinningOptionBtn");
+    const clearPollResultsBtn = document.getElementById("clearPollResultsBtn");
+
+    const luckMultInput = document.getElementById("luckMultInput");
+    const luckSecInput = document.getElementById("luckSecInput");
+    const activateLuckEventBtn = document.getElementById("activateLuckEventBtn");
+    const stopLuckEventBtn = document.getElementById("stopLuckEventBtn");
+
+    const crazySecInput = document.getElementById("crazySecInput");
+    const activateCrazyEventBtn = document.getElementById("activateCrazyEventBtn");
+    const stopCrazyEventBtn = document.getElementById("stopCrazyEventBtn");
+
+    const bombPenaltyInput = document.getElementById("bombPenaltyInput");
+    const bombMaxInput = document.getElementById("bombMaxInput");
+    const saveBombPenaltyBtn = document.getElementById("saveBombPenaltyBtn");
+    const dangerSecInput = document.getElementById("dangerSecInput");
+    const activateDangerEventBtn = document.getElementById("activateDangerEventBtn");
+    const stopDangerEventBtn = document.getElementById("stopDangerEventBtn");
+
+    const christmasSecInput = document.getElementById("christmasSecInput");
+    const activateChristmasEventBtn = document.getElementById("activateChristmasEventBtn");
+    const stopChristmasEventBtn = document.getElementById("stopChristmasEventBtn");
+
+    const chestAmountInput = document.getElementById("chestAmountInput");
+    const setChestBtn = document.getElementById("setChestBtn");
+    const subtractChestBtn = document.getElementById("subtractChestBtn");
+    const addChest100Btn = document.getElementById("addChest100Btn");
+    const resetChest5Btn = document.getElementById("resetChest5Btn");
+
+    const customLuckNumInput = document.getElementById("customLuckNumInput");
+    const forceCycleResetBtn = document.getElementById("forceCycleResetBtn");
+
+    const winnerNameInput = document.getElementById("winnerNameInput");
+    const giftAmountInput = document.getElementById("giftAmountInput");
+    const triggerPartyBtn = document.getElementById("triggerPartyBtn");
+
+    function renderRedeemTiersEditor() {
+      redeemTiersEditorEl.innerHTML = redeemTiers
+        .map((tier, idx) => {
+          const trillionsVal = Number((Number(tier.points || 0) / TRILLION).toFixed(4));
+          return `
+            <div class="tier-edit-row" data-tier-idx="${idx}">
+              <input type="text" class="tier-label-field" value="${tier.label}" placeholder="Nombre paquete" />
+              <input type="number" class="tier-trillions-field" min="0.01" step="0.1" value="${trillionsVal}" placeholder="Trillones (1 = 1T)" />
+              <input type="number" class="tier-usd-field" min="0.01" step="0.01" value="${Number(tier.usd || 0).toFixed(2)}" placeholder="USD" />
+              <button type="button" class="btn-red tier-delete-btn" ${redeemTiers.length <= 1 ? "disabled" : ""}>✕</button>
+              <div class="tier-edit-meta">Puntos exactos: ${Number(tier.points || 0).toLocaleString("es-ES")} PTS • Entrega: $${Number(tier.usd || 0).toFixed(2)} USD</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function collectEditedTiersFromDom() {
+      const rows = Array.from(redeemTiersEditorEl.querySelectorAll(".tier-edit-row"));
+      return rows
+        .map((row, idx) => {
+          const prev = redeemTiers[idx] || { id: `tier_${idx + 1}` };
+          const label = (row.querySelector(".tier-label-field")?.value || "").trim() || `PAQUETE ${idx + 1}`;
+          const trillions = Number(row.querySelector(".tier-trillions-field")?.value);
+          const usd = Number(row.querySelector(".tier-usd-field")?.value);
+          const cleanTrillions = Number.isFinite(trillions) && trillions > 0 ? trillions : 1;
+          const cleanUsd = Number.isFinite(usd) && usd >= 0.01 ? Number(usd.toFixed(2)) : 0.05;
+          const points = Math.max(1_000_000_000, Math.round(cleanTrillions * TRILLION));
+          return {
+            id: prev.id || `tier_${Date.now()}_${idx}`,
+            label,
+            points,
+            usd: cleanUsd
+          };
+        });
+    }
+
+    async function persistRedeemTiersToDb(nextTiers, logText) {
+      redeemTiers = nextTiers;
+      renderRedeemTiersEditor();
+      await setDoc(
+        liveChestDocRef,
+        {
+          redeemTiers: redeemTiers,
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = logText;
+    }
+
+    createTierBtn.addEventListener("click", async () => {
+      const currentList = collectEditedTiersFromDom();
+      const rawLabel = (newTierLabelInput.value || "").trim();
+      const trillions = Number(newTierTrillionsInput.value);
+      const usd = Number(newTierUsdInput.value);
+
+      if (!Number.isFinite(trillions) || trillions <= 0 || !Number.isFinite(usd) || usd <= 0) {
+        adminLogEl.textContent = "Ingresa una cantidad válida de trillones y dinero en USD para crear el canje.";
+        return;
+      }
+
+      const label = rawLabel || `${trillions} TRILLONES`;
+      const points = Math.max(1_000_000_000, Math.round(trillions * TRILLION));
+      const newTier = {
+        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        label,
+        points,
+        usd: Number(usd.toFixed(2))
+      };
+
+      newTierLabelInput.value = "";
+      newTierTrillionsInput.value = "";
+      newTierUsdInput.value = "";
+
+      await persistRedeemTiersToDb(
+        [...currentList, newTier],
+        `➕ Canje creado: "${label}" (${points.toLocaleString("es-ES")} PTS = $${newTier.usd.toFixed(2)} USD).`
+      );
+    });
+
+    saveAllTiersBtn.addEventListener("click", async () => {
+      const updatedList = collectEditedTiersFromDom();
+      await persistRedeemTiersToDb(
+        updatedList,
+        `💾 Se guardaron ${updatedList.length} paquetes de canje en bancomovil-421ff.`
+      );
+    });
+
+    resetDefaultTiersBtn.addEventListener("click", async () => {
+      const defaults = DEFAULT_REDEEM_TIERS.map((t) => ({ ...t }));
+      await persistRedeemTiersToDb(
+        defaults,
+        "↺ Paquetes de canje restaurados a los valores base (1T=$0.05 hasta 100T=$0.90)."
+      );
+    });
+
+    redeemTiersEditorEl.addEventListener("click", async (e) => {
+      const delBtn = e.target.closest(".tier-delete-btn");
+      if (!delBtn || delBtn.disabled) return;
+      const row = delBtn.closest(".tier-edit-row");
+      const idx = Number(row?.dataset.tierIdx);
+      const currentList = collectEditedTiersFromDom();
+      if (!Number.isFinite(idx) || currentList.length <= 1) return;
+      const removed = currentList[idx];
+      currentList.splice(idx, 1);
+      await persistRedeemTiersToDb(
+        currentList,
+        `🗑️ Se eliminó el paquete "${removed?.label || ""}".`
+      );
+    });
+
+    function normalizeBombMin(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < MIN_BOMB_PENALTY) return MIN_BOMB_PENALTY;
+      return Math.floor(n);
+    }
+
+    function normalizeBombMax(val, minVal) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < minVal) return minVal;
+      return Math.floor(n);
+    }
+
+    function rollRandomBombDamage(minVal, maxVal) {
+      const minClean = normalizeBombMin(minVal);
+      const maxClean = normalizeBombMax(maxVal, minClean);
+      if (maxClean <= minClean) return minClean;
+      return minClean + Math.floor(Math.random() * (maxClean - minClean + 1));
+    }
+
+    function readBombRangeFromInputs() {
+      const rawMin = Number(bombPenaltyInput.value);
+      const rawMax = Number(bombMaxInput.value);
+      const minVal = Number.isFinite(rawMin) && rawMin >= MIN_BOMB_PENALTY ? Math.floor(rawMin) : MIN_BOMB_PENALTY;
+      const maxVal =
+        Number.isFinite(rawMax) && rawMax >= minVal
+          ? Math.floor(rawMax)
+          : Math.max(minVal, normalizeBombMax(localStorage.getItem(BOMB_MAX_STORAGE_KEY), minVal));
+      return { minVal, maxVal };
+    }
+
+    let currentPool = 35;
+    let cycleStart = Number(localStorage.getItem(CYCLE_RESET_KEY)) || Date.now();
+    let currentDrawn = Number(localStorage.getItem(CYCLE_MULT_KEY)) || 1;
+    let latestPollData = null;
+    let realPlayersLiveMap = {};
+    let selectedAdminWatchUid = "";
+
+    const savedMinInit = normalizeBombMin(localStorage.getItem(BOMB_PENALTY_STORAGE_KEY));
+    const savedMaxInit = normalizeBombMax(localStorage.getItem(BOMB_MAX_STORAGE_KEY), 100);
+
+    let currentEvents = {
+      luckUntil: 0,
+      luckMult: 1,
+      crazyUntil: 0,
+      dangerUntil: 0,
+      christmasUntil: 0,
+      bombPenalty: DEFAULT_BOMB_PENALTY,
+      bombMin: savedMinInit,
+      bombMax: savedMaxInit,
+      bombRandomRange: true
+    };
+
+    bombPenaltyInput.value = String(savedMinInit);
+    bombMaxInput.value = String(savedMaxInit);
+    adminBombPenaltyValEl.textContent = `-${DEFAULT_BOMB_PENALTY.toLocaleString("es-ES")} PTS (${savedMinInit}–${savedMaxInit})`;
+
+    function formatPts(n) {
+      return `${Math.max(0, Math.floor(Number(n) || 0)).toLocaleString("es-ES")} PTS`;
+    }
+
+    function parseSeconds(inputEl, fallback = 60) {
+      const n = Number(inputEl.value);
+      return Number.isFinite(n) && n >= 5 ? Math.min(3600, Math.floor(n)) : fallback;
+    }
+
+    function renderAdminRealPlayersStream() {
+      const now = Date.now();
+      const activeReals = Object.values(realPlayersLiveMap || {})
+        .filter((p) => {
+          if (!p || typeof p !== "object") return false;
+          if (!p.uid || p.isBot === true) return false;
+          return now - Number(p.updatedAt || 0) <= REAL_PLAYER_ACTIVE_WINDOW_MS;
+        })
+        .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+
+      adminRealPlayersCountEl.textContent = String(activeReals.length);
+
+      if (!activeReals.length) {
+        selectedAdminWatchUid = "";
+        adminWatchRealSelect.innerHTML = `<option value="">Sin jugadores reales en directo</option>`;
+        adminLivePlayerInfoEl.textContent = "No hay jugadores reales activos en este momento.";
+        adminLivePlayerBoardEl.innerHTML = "";
+        return;
+      }
+
+      if (!activeReals.some((p) => p.uid === selectedAdminWatchUid)) {
+        selectedAdminWatchUid = activeReals[0].uid;
+      }
+
+      adminWatchRealSelect.innerHTML = activeReals
+        .map(
+          (p) =>
+            `<option value="${p.uid}" ${p.uid === selectedAdminWatchUid ? "selected" : ""}>🔴 ${p.name} — ${p.status || "En línea"}</option>`
+        )
+        .join("");
+
+      const target = activeReals.find((p) => p.uid === selectedAdminWatchUid) || activeReals[0];
+      const agoSec = Math.max(0, Math.floor((now - Number(target.updatedAt || now)) / 1000));
+      adminLivePlayerInfoEl.textContent = `👤 ${target.name} | Estado: ${target.status || "En línea"} | Apuesta: ${formatPts(target.bet || 0)} | Premio: ${formatPts(target.win || 0)} | Suerte x${target.mult || 1} | Actualizado hace ${agoSec}s`;
+
+      const grid = Array.isArray(target.grid) ? target.grid : [];
+      let html = "";
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 5; c++) {
+          const symId = grid[c]?.[r] || "cherry";
+          const svg = SYMBOL_SVGS[symId] || SYMBOL_SVGS.cherry;
+          html += `<div class="admin-live-cell">${svg}</div>`;
+        }
+      }
+      adminLivePlayerBoardEl.innerHTML = html;
+    }
+
+    adminWatchRealSelect.addEventListener("change", () => {
+      selectedAdminWatchUid = adminWatchRealSelect.value;
+      renderAdminRealPlayersStream();
+    });
+
+    function updateBombDisplay(rolledPenalty, minVal, maxVal, isRandom) {
+      const cleanPenalty = normalizeBombMin(rolledPenalty);
+      const cleanMin = normalizeBombMin(minVal);
+      const cleanMax = normalizeBombMax(maxVal, cleanMin);
+      currentEvents.bombPenalty = cleanPenalty;
+      currentEvents.bombMin = cleanMin;
+      currentEvents.bombMax = cleanMax;
+      currentEvents.bombRandomRange = Boolean(isRandom);
+      localStorage.setItem(BOMB_PENALTY_STORAGE_KEY, String(cleanMin));
+      localStorage.setItem(BOMB_MAX_STORAGE_KEY, String(cleanMax));
+      adminBombPenaltyValEl.textContent = isRandom
+        ? `-${cleanPenalty.toLocaleString("es-ES")} PTS (${cleanMin}–${cleanMax})`
+        : `-${cleanPenalty.toLocaleString("es-ES")} PTS`;
+    }
+
+    async function pushEventsToCloud(nextEvents, logText) {
+      currentEvents = { ...currentEvents, ...nextEvents };
+      updateBombDisplay(
+        currentEvents.bombPenalty,
+        currentEvents.bombMin,
+        currentEvents.bombMax,
+        currentEvents.bombRandomRange
+      );
+      await setDoc(
+        liveChestDocRef,
+        {
+          events: currentEvents,
+          adminForceLuck: Number(currentEvents.luckUntil) > Date.now(),
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = logText;
+    }
+
+    function getWinningPollOption(pollObj) {
+      if (!pollObj || !Array.isArray(pollObj.options) || pollObj.options.length === 0) return null;
+      const votes = Array.isArray(pollObj.votes) ? pollObj.votes : [];
+      let bestIdx = 0;
+      let bestVotes = -1;
+      pollObj.options.forEach((_, idx) => {
+        const v = Number(votes[idx]) || 0;
+        if (v > bestVotes) {
+          bestVotes = v;
+          bestIdx = idx;
+        }
+      });
+      return { index: bestIdx, label: pollObj.options[bestIdx], votes: Math.max(0, bestVotes) };
+    }
+
+    function renderAdminPollResults(pollObj) {
+      latestPollData = pollObj && pollObj.question && Array.isArray(pollObj.options) ? pollObj : null;
+
+      if (!latestPollData) {
+        pollResultsStatusEl.textContent = "Estado: Sin votación registrada";
+        pollResultsBotsCountEl.textContent = "Bots: 0 / 0 • Total: 0 votos";
+        pollResultsQuestionEl.textContent = "";
+        pollResultsBarsEl.innerHTML = `<div style="font-size:0.78rem;color:#94a3b8;">Inicia una votación para ver los votos en vivo aquí.</div>`;
+        pollResultsLastVoterEl.textContent = "";
+        return;
+      }
+
+      const now = Date.now();
+      const remMs = Math.max(0, Number(latestPollData.endsAt || 0) - now);
+      const isOpen = remMs > 0;
+      pollResultsStatusEl.textContent = isOpen
+        ? `Estado: 🟢 En curso (${Math.ceil(remMs / 1000)}s restantes)`
+        : "Estado: ⏹️ Finalizada";
+
+      const targetBots = Number(latestPollData.botTargetCount) || 0;
+      const votedBots = Number(latestPollData.botsVotedCount) || 0;
+      const votesArr = latestPollData.options.map((_, i) => Number(latestPollData.votes?.[i]) || 0);
+      const totalVotes = votesArr.reduce((acc, n) => acc + n, 0);
+      const winner = getWinningPollOption(latestPollData);
+
+      pollResultsBotsCountEl.textContent = `Bots: ${votedBots} / ${targetBots} • Total: ${totalVotes} votos`;
+      pollResultsQuestionEl.textContent = `Pregunta: "${latestPollData.question}"`;
+
+      pollResultsBarsEl.innerHTML = latestPollData.options
+        .map((opt, idx) => {
+          const v = votesArr[idx];
+          const pct = totalVotes > 0 ? Math.round((v / totalVotes) * 100) : 0;
+          const isLeader = winner && winner.index === idx && totalVotes > 0;
+          return `
+            <div class="result-bar-item ${isLeader ? "leader" : ""}">
+              <div class="result-bar-fill" style="width:${pct}%"></div>
+              <div class="result-bar-content">
+                <span>${isLeader ? "🏆 " : "• "}${opt}</span>
+                <span>${v} votos (${pct}%)</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      pollResultsLastVoterEl.textContent = latestPollData.lastVoterText
+        ? `Último registro: ${latestPollData.lastVoterText}`
+        : "";
+    }
+
+    function updateTimer() {
+      const now = Date.now();
+      if (now - cycleStart >= CYCLE_DURATION_MS) {
+        cycleStart = now;
+        localStorage.setItem(CYCLE_RESET_KEY, String(cycleStart));
+      }
+      const rem = Math.max(0, CYCLE_DURATION_MS - (now - cycleStart));
+      const sec = Math.ceil(rem / 1000);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      adminCycleTimerEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      if (latestPollData) {
+        renderAdminPollResults(latestPollData);
+      }
+      renderAdminRealPlayersStream();
+    }
+
+    onSnapshot(liveChestDocRef, (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      if (typeof d.pool === "number") {
+        currentPool = d.pool;
+        adminChestPoolEl.textContent = formatPts(currentPool);
+      }
+      if (Array.isArray(d.redeemTiers) && d.redeemTiers.length > 0) {
+        redeemTiers = d.redeemTiers;
+        if (!redeemTiersEditorEl.querySelector("input:focus")) {
+          renderRedeemTiersEditor();
+        }
+      }
+      if (typeof d.adminDrawnMultiplier === "number") {
+        currentDrawn = d.adminDrawnMultiplier;
+      }
+      if (d.realPlayersLive && typeof d.realPlayersLive === "object") {
+        realPlayersLiveMap = d.realPlayersLive;
+        renderAdminRealPlayersStream();
+      }
+      if (d.events && typeof d.events === "object") {
+        currentEvents = { ...currentEvents, ...d.events };
+        updateBombDisplay(
+          currentEvents.bombPenalty,
+          currentEvents.bombMin,
+          currentEvents.bombMax,
+          currentEvents.bombRandomRange
+        );
+        if (document.activeElement !== bombPenaltyInput) {
+          bombPenaltyInput.value = String(currentEvents.bombMin);
+        }
+        if (document.activeElement !== bombMaxInput) {
+          bombMaxInput.value = String(currentEvents.bombMax);
+        }
+      }
+      if (typeof d.adminCycleResetAt === "number" && d.adminCycleResetAt > cycleStart) {
+        cycleStart = d.adminCycleResetAt;
+        localStorage.setItem(CYCLE_RESET_KEY, String(cycleStart));
+      }
+      if (d.poll && typeof d.poll === "object") {
+        renderAdminPollResults(d.poll);
+      }
+    });
+
+    try {
+      const savedLocalPoll = localStorage.getItem(LOCAL_POLL_KEY);
+      if (savedLocalPoll) {
+        renderAdminPollResults(JSON.parse(savedLocalPoll));
+      }
+    } catch {
+      // ignorar
+    }
+
+    sendAdminBroadcastBtn.addEventListener("click", async () => {
+      const msg = (adminBroadcastInput.value || "").trim();
+      if (!msg) {
+        adminLogEl.textContent = "Escribe un mensaje antes de enviar el anuncio.";
+        return;
+      }
+      const now = Date.now();
+      const noticeId = `notice_${now}_${Math.random().toString(36).slice(2, 7)}`;
+
+      await setDoc(
+        liveChestDocRef,
+        {
+          adminNotice: {
+            id: noticeId,
+            text: msg,
+            role: "ADMIN",
+            createdAt: now,
+            expiresAt: now + 10000
+          },
+          updatedAt: now
+        },
+        { merge: true }
+      );
+
+      adminBroadcastInput.value = "";
+      adminLogEl.textContent = `👑🤴 Anuncio de ADMIN enviado: "${msg}" (desaparece en 10s).`;
+    });
+
+    startPollBtn.addEventListener("click", async () => {
+      const q = (pollQuestionInput.value || "").trim();
+      const rawOpts = (pollOptionsInput.value || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 4);
+
+      if (!q || rawOpts.length < 2) {
+        adminLogEl.textContent = "Escribe una pregunta y al menos 2 opciones separadas por coma.";
+        return;
+      }
+
+      const secs = parseSeconds(pollDurationInput, 60);
+      const rawBots = Number(pollBotCountInput?.value);
+      const botTargetCount = Number.isFinite(rawBots)
+        ? Math.max(1, Math.min(500, Math.floor(rawBots)))
+        : 300;
+
+      const now = Date.now();
+      const pollObj = {
+        id: `poll_${now}_${Math.random().toString(36).slice(2, 6)}`,
+        question: q,
+        options: rawOpts,
+        votes: rawOpts.map(() => 0),
+        botTargetCount,
+        botsVotedCount: 0,
+        botsVotedDone: false,
+        startedAt: now,
+        endsAt: now + secs * 1000,
+        lastVoterText: `⏳ Esperando 5s para que voten los ${botTargetCount} bots (1 voto c/u)...`
+      };
+
+      try {
+        localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(pollObj));
+      } catch {
+        // ignorar
+      }
+
+      renderAdminPollResults(pollObj);
+
+      await setDoc(
+        liveChestDocRef,
+        {
+          poll: pollObj,
+          updatedAt: now
+        },
+        { merge: true }
+      );
+
+      adminLogEl.textContent = `🗳️ Votación iniciada por ${secs}s (${botTargetCount} bots votarán 1 vez tras 5s): "${q}".`;
+    });
+
+    stopPollBtn.addEventListener("click", async () => {
+      const closedPoll = {
+        id: `closed_${Date.now()}`,
+        question: "",
+        options: [],
+        votes: [],
+        endsAt: 0,
+        lastVoterText: ""
+      };
+      try {
+        localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(closedPoll));
+      } catch {
+        // ignorar
+      }
+      renderAdminPollResults(null);
+      await setDoc(liveChestDocRef, { poll: closedPoll, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = "🗳️ Votación cerrada.";
+    });
+
+    applyWinningOptionBtn.addEventListener("click", async () => {
+      const winner = getWinningPollOption(latestPollData);
+      if (!winner) {
+        adminLogEl.textContent = "No hay una opción ganadora disponible todavía.";
+        return;
+      }
+
+      const normalized = winner.label.toLowerCase();
+      const secs = 60;
+      if (normalized.includes("crazy")) {
+        await pushEventsToCloud(
+          { crazyUntil: Date.now() + secs * 1000 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Crazy Hour activado por ${secs}s.`
+        );
+      } else if (normalized.includes("danger")) {
+        const { minVal, maxVal } = readBombRangeFromInputs();
+        const rolled = rollRandomBombDamage(minVal, maxVal);
+        await pushEventsToCloud(
+          {
+            dangerUntil: Date.now() + secs * 1000,
+            bombPenalty: rolled,
+            bombMin: minVal,
+            bombMax: maxVal,
+            bombRandomRange: true
+          },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Danger activado por ${secs}s (bomba aleatoria ${minVal}–${maxVal}, actual -${rolled} PTS).`
+        );
+      } else if (normalized.includes("christmas") || normalized.includes("navidad")) {
+        await pushEventsToCloud(
+          { christmasUntil: Date.now() + secs * 1000 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Christmas activado por ${secs}s.`
+        );
+      } else if (normalized.includes("luck") || normalized.includes("suerte")) {
+        await pushEventsToCloud(
+          { luckUntil: Date.now() + secs * 1000, luckMult: 25 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Luck x25 activado por ${secs}s.`
+        );
+      } else {
+        adminLogEl.textContent = `🏆 Opción ganadora actual: "${winner.label}" con ${winner.votes} votos.`;
+      }
+    });
+
+    clearPollResultsBtn.addEventListener("click", async () => {
+      try {
+        localStorage.removeItem(LOCAL_POLL_KEY);
+      } catch {
+        // ignorar
+      }
+      await setDoc(liveChestDocRef, { poll: null, updatedAt: Date.now() }, { merge: true });
+      renderAdminPollResults(null);
+      adminLogEl.textContent = "🗑️ Resultados de votación limpiados.";
+    });
+
+    activateLuckEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(luckSecInput, 60);
+      const rawMult = Number(luckMultInput.value);
+      const mult =
+        Number.isFinite(rawMult) && rawMult >= 1 && rawMult <= 100
+          ? Math.floor(rawMult)
+          : 1 + Math.floor(Math.random() * 100);
+      await pushEventsToCloud(
+        { luckUntil: Date.now() + secs * 1000, luckMult: mult },
+        `🍀 Evento Luck x${mult} activado por ${secs}s.`
+      );
+    });
+
+    stopLuckEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ luckUntil: 0 }, "🍀 Evento Luck detenido.");
+    });
+
+    activateCrazyEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(crazySecInput, 60);
+      await pushEventsToCloud(
+        { crazyUntil: Date.now() + secs * 1000 },
+        `🤪 Crazy Hour activado por ${secs}s (frutas cambian a otras frutas).`
+      );
+    });
+
+    stopCrazyEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ crazyUntil: 0 }, "🤪 Crazy Hour detenido.");
+    });
+
+    saveBombPenaltyBtn.addEventListener("click", async () => {
+      const { minVal, maxVal } = readBombRangeFromInputs();
+      bombPenaltyInput.value = String(minVal);
+      bombMaxInput.value = String(maxVal);
+      const rolled = rollRandomBombDamage(minVal, maxVal);
+      await pushEventsToCloud(
+        {
+          bombPenalty: rolled,
+          bombMin: minVal,
+          bombMax: maxVal,
+          bombRandomRange: true
+        },
+        `💣 Rango de bomba guardado (${minVal.toLocaleString("es-ES")} a ${maxVal.toLocaleString("es-ES")}) • Daño sorteado actual: -${rolled.toLocaleString("es-ES")} PTS.`
+      );
+    });
+
+    activateDangerEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(dangerSecInput, 60);
+      const { minVal, maxVal } = readBombRangeFromInputs();
+      bombPenaltyInput.value = String(minVal);
+      bombMaxInput.value = String(maxVal);
+      const rolled = rollRandomBombDamage(minVal, maxVal);
+      await pushEventsToCloud(
+        {
+          dangerUntil: Date.now() + secs * 1000,
+          bombPenalty: rolled,
+          bombMin: minVal,
+          bombMax: maxVal,
+          bombRandomRange: true
+        },
+        `💣 Danger activado por ${secs}s (bomba aleatoria ${minVal.toLocaleString("es-ES")}–${maxVal.toLocaleString("es-ES")}, quita -${rolled.toLocaleString("es-ES")} PTS).`
+      );
+    });
+
+    stopDangerEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ dangerUntil: 0 }, "💣 Danger detenido.");
+    });
+
+    activateChristmasEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(christmasSecInput, 90);
+      await pushEventsToCloud(
+        { christmasUntil: Date.now() + secs * 1000 },
+        `🎄❄️ Christmas activado por ${secs}s (decoración, nieve cayendo y bolas de nieve x5).`
+      );
+    });
+
+    stopChristmasEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ christmasUntil: 0 }, "🎄❄️ Christmas detenido.");
+    });
+
+    setChestBtn.addEventListener("click", async () => {
+      const val = Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(Number(chestAmountInput.value) || 0)));
+      await setDoc(liveChestDocRef, { pool: val, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = `Cofre actualizado en línea a ${formatPts(val)}.`;
+    });
+
+    subtractChestBtn.addEventListener("click", async () => {
+      const rawSub = Number(chestAmountInput.value);
+      const subAmount = Number.isFinite(rawSub) && rawSub > 0 ? Math.floor(rawSub) : 100;
+      const nextVal = Math.max(0, currentPool - subAmount);
+      currentPool = nextVal;
+      adminChestPoolEl.textContent = formatPts(nextVal);
+      await setDoc(liveChestDocRef, { pool: nextVal, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = `➖ Se quitaron ${subAmount.toLocaleString("es-ES")} PTS del cofre (saldo actual: ${formatPts(nextVal)}).`;
+    });
+
+    addChest100Btn.addEventListener("click", async () => {
+      const next = Math.min(MAX_CHEST_POOL, currentPool + 1000);
+      await setDoc(liveChestDocRef, { pool: next, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = `Se sumaron +1.000 PTS al cofre (${formatPts(next)}).`;
+    });
+
+    resetChest5Btn.addEventListener("click", async () => {
+      await setDoc(liveChestDocRef, { pool: 5, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = "Cofre reiniciado a 5 PTS en línea.";
+    });
+
+    forceCycleResetBtn.addEventListener("click", async () => {
+      const now = Date.now();
+      const rawCustom = Number(customLuckNumInput.value);
+      const chosen =
+        Number.isFinite(rawCustom) && rawCustom >= 1 && rawCustom <= 100
+          ? Math.floor(rawCustom)
+          : 1 + Math.floor(Math.random() * 100);
+
+      cycleStart = now;
+      currentDrawn = chosen;
+      localStorage.setItem(CYCLE_RESET_KEY, String(now));
+      localStorage.setItem(CYCLE_MULT_KEY, String(chosen));
+
+      await setDoc(
+        liveChestDocRef,
+        {
+          adminCycleResetAt: now,
+          adminDrawnMultiplier: chosen,
+          updatedAt: now
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = `🎲 Sorteo enviado: salió x${chosen} (ciclo de 2 minutos reiniciado).`;
+    });
+
+    triggerPartyBtn.addEventListener("click", async () => {
+      const winnerName = (winnerNameInput.value || "Admin").trim();
+      const prize = Math.max(1, Math.floor(Number(giftAmountInput.value) || 500));
+      const eventId = `admin_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      await setDoc(
+        liveChestDocRef,
+        {
+          lastWinnerName: winnerName,
+          lastWinAmount: prize,
+          giftPts: 50,
+          eventId,
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = `🎉 Anuncio enviado para ${winnerName} (+${prize.toLocaleString("es-ES")} PTS y +50 PTS a todos).`;
+    });
+
+    renderRedeemTiersEditor();
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>

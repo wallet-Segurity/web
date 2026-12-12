@@ -758,6 +758,94 @@ html, body {
     background: var(--primary-hover);
 }
 
+/* SECCIÓN CUENTA / PERFIL */
+.account-profile-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: 520px;
+}
+
+.account-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.account-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.account-row span {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
+}
+
+.account-row strong {
+    font-size: 0.98rem;
+    color: var(--text-main);
+    text-align: right;
+}
+
+.account-row strong.mono {
+    font-family: monospace;
+    color: var(--primary);
+}
+
+.account-row strong.money-highlight {
+    font-size: 1.15rem;
+    color: var(--primary);
+}
+
+.account-actions-box {
+    margin-top: 1.2rem;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.btn-logout-red {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    border: none;
+    background: var(--danger);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.btn-logout-red:hover {
+    background: #dc2626;
+}
+
+.btn-logout-red:active {
+    transform: scale(0.99);
+}
+
+.security-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -1026,7 +1114,7 @@ html, body {
         min-height: auto;
         height: 62px;
         flex-direction: row;
-        padding: 0 0.35rem;
+        padding: 0 0.25rem;
         border-right: none;
         border-top: 1px solid var(--border);
         z-index: 50;
@@ -1038,17 +1126,7 @@ html, body {
     }
 
     .sidebar-footer {
-        display: flex;
-        margin-top: 0;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.3rem;
-    }
-
-    .btn-logout {
-        width: auto;
-        padding: 0.45rem 0.6rem;
-        font-size: 0.72rem;
+        display: none;
     }
 
     .nav-links {
@@ -1056,13 +1134,14 @@ html, body {
         flex: 1;
         justify-content: space-around;
         align-items: center;
+        width: 100%;
     }
 
     .nav-links li {
         flex-direction: column;
         gap: 0.15rem;
-        padding: 0.35rem 0.4rem;
-        font-size: 0.68rem;
+        padding: 0.35rem 0.25rem;
+        font-size: 0.64rem;
         background: transparent !important;
     }
 

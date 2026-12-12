@@ -1,0 +1,4452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Big Win Multiplier Slots — Juego 2</title>
+  <style>
+    :root {
+      --gold-light: #fff0a8;
+      --gold-mid: #f5b935;
+      --gold-dark: #9a5508;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 224, 150, 0.28), transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(244, 114, 182, 0.24), transparent 45%),
+        linear-gradient(160deg, #5e2768 0%, #8b3a62 36%, #c96452 72%, #e69d67 100%);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      overflow-x: hidden;
+      transition: background 0.5s ease;
+    }
+
+    body.event-christmas-theme {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(239, 68, 68, 0.32), transparent 45%),
+        linear-gradient(165deg, #0b3b24 0%, #14532d 42%, #7f1d1d 82%, #1e3a8a 100%);
+    }
+
+    .snowfall-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+      display: none;
+    }
+
+    body.event-christmas-theme .snowfall-layer {
+      display: block;
+    }
+
+    .snowflake-flake {
+      position: absolute;
+      top: -24px;
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+      animation: snowFall linear infinite;
+      opacity: 0.9;
+    }
+
+    @keyframes snowFall {
+      to {
+        transform: translateY(106dvh) translateX(22px) rotate(360deg);
+      }
+    }
+
+    .blocked-screen {
+      display: none;
+      width: 100%;
+      max-width: 460px;
+      background: #1b0b26;
+      border: 2px solid #f5b935;
+      border-radius: 18px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .blocked-screen.active {
+      display: flex;
+    }
+
+    .blocked-screen h2 {
+      color: #fde047;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .blocked-screen p {
+      color: #f3e8ff;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .blocked-link-btn {
+      display: inline-block;
+      margin: 4px auto 0;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #261000;
+      font-weight: 900;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .game-layout {
+      width: 100%;
+      max-width: 1160px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(285px, 0.88fr);
+      gap: 12px;
+      align-items: start;
+      position: relative;
+      z-index: 2;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chest-card,
+    .leaderboard-card,
+    .poll-card,
+    .redeem-card {
+      background: linear-gradient(180deg, rgba(33, 12, 44, 0.92) 0%, rgba(20, 8, 28, 0.96) 100%);
+      border: 2px solid rgba(250, 204, 21, 0.5);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .redeem-card {
+      border-color: rgba(74, 222, 128, 0.65);
+      box-shadow: 0 0 20px rgba(74, 222, 128, 0.16), 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .redeem-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .redeem-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .redeem-rate-badge {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.15);
+      border: 1px solid #4ade80;
+      color: #bbf7d0;
+    }
+
+    .redeem-claimed-box {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #fef08a;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      border-radius: 9px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .redeem-tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .redeem-tier-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      background: rgba(12, 4, 20, 0.78);
+      color: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .redeem-tier-btn:hover {
+      border-color: #fde047;
+    }
+
+    .redeem-tier-btn.selected {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.18);
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.28);
+    }
+
+    .redeem-tier-btn.insufficient {
+      opacity: 0.55;
+    }
+
+    .tier-pts-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #fde047;
+      line-height: 1.2;
+    }
+
+    .tier-usd-label {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .redeem-preview {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #e9d5ff;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 9px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .redeem-preview strong {
+      color: #4ade80;
+      font-size: 0.86rem;
+    }
+
+    .redeem-submit-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+      font-weight: 900;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .redeem-submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .redeem-feedback {
+      font-size: 0.74rem;
+      font-weight: 800;
+      min-height: 18px;
+      color: #fde047;
+      line-height: 1.3;
+    }
+
+    .redeem-history-title {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .redeem-history {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 135px;
+      overflow-y: auto;
+      font-size: 0.72rem;
+      color: #e2e8f0;
+    }
+
+    .redeem-history-item {
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(74, 222, 128, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .redeem-history-item:hover {
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.1);
+    }
+
+    .mov-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .mov-title {
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .mov-sub {
+      font-size: 0.65rem;
+      color: #cbd5e1;
+    }
+
+    .mov-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .mov-invoice-pill {
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.18);
+      border: 1px solid #fde047;
+      color: #fde047;
+    }
+
+    .poll-card {
+      display: none;
+      border-color: rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.25), 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .poll-card.active {
+      display: flex;
+    }
+
+    .poll-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .poll-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+
+    .poll-timer {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .poll-question {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #fef08a;
+      line-height: 1.3;
+    }
+
+    .poll-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .poll-option-btn {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .poll-option-btn:hover:not(:disabled) {
+      border-color: #fde047;
+    }
+
+    .poll-option-btn:disabled {
+      cursor: default;
+      opacity: 0.94;
+    }
+
+    .poll-option-btn.voted {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.16);
+    }
+
+    .poll-option-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: rgba(56, 189, 248, 0.22);
+      z-index: 0;
+      transition: width 0.3s ease;
+      pointer-events: none;
+    }
+
+    .poll-option-btn.voted .poll-option-bar {
+      background: rgba(74, 222, 128, 0.28);
+    }
+
+    .poll-option-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .poll-bot-feed {
+      font-size: 0.72rem;
+      color: #bae6fd;
+      background: rgba(2, 132, 199, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      border-radius: 9px;
+      padding: 6px 8px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      line-height: 1.25;
+    }
+
+    body.event-christmas-theme .chest-card,
+    body.event-christmas-theme .leaderboard-card,
+    body.event-christmas-theme .redeem-card {
+      background: linear-gradient(180deg, rgba(16, 48, 32, 0.94) 0%, rgba(36, 12, 18, 0.96) 100%);
+      border-color: rgba(248, 113, 113, 0.65);
+    }
+
+    .chest-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chest-title {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chest-icon {
+      font-size: 1.35rem;
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .chest-icon.chest-pop {
+      animation: chestBounce 0.65s ease 2;
+    }
+
+    @keyframes chestBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.25) rotate(-8deg); }
+      70% { transform: scale(1.2) rotate(8deg); }
+    }
+
+    .chest-pool-box {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chest-pool-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .chest-pool-amount {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.45);
+      text-align: right;
+    }
+
+    .chest-rule-note {
+      font-size: 0.72rem;
+      color: #fcd34d;
+      opacity: 0.95;
+      line-height: 1.3;
+    }
+
+    .activity-ticker {
+      font-size: 0.75rem;
+      color: #e9d5ff;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 9px;
+      padding: 6px 8px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      line-height: 1.25;
+    }
+
+    .leaderboard-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .luck-pill {
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.16);
+      border: 1px solid #4ade80;
+      color: #86efac;
+      font-weight: 800;
+      display: none;
+    }
+
+    .luck-pill.active {
+      display: inline-block;
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .leader-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+    }
+
+    .leader-row.is-player {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    .leader-name-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .leader-name {
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .leader-tag {
+      font-size: 0.64rem;
+      color: #d8b4fe;
+    }
+
+    .leader-stats {
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 900;
+    }
+
+    .delta-pos {
+      color: #4ade80;
+      font-size: 0.72rem;
+    }
+
+    .delta-neg {
+      color: #f87171;
+      font-size: 0.72rem;
+    }
+
+    .slot-machine-shell {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      padding: 12px 14px 10px;
+      background:
+        linear-gradient(180deg, rgba(44, 17, 54, 0.65) 0%, rgba(74, 24, 52, 0.78) 65%, rgba(35, 14, 24, 0.92) 100%);
+      border: 2px solid rgba(255, 223, 130, 0.45);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    body.event-christmas-theme .slot-machine-shell {
+      background:
+        linear-gradient(180deg, rgba(20, 83, 45, 0.85) 0%, rgba(127, 29, 29, 0.85) 70%, rgba(15, 23, 42, 0.95) 100%);
+      border-color: #ef4444;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.35), 0 22px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .slot-machine-shell.danger-shake {
+      animation: dangerShake 0.42s ease-in-out 2;
+      border-color: #ef4444 !important;
+    }
+
+    @keyframes dangerShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px) rotate(-0.6deg); }
+      75% { transform: translateX(7px) rotate(0.6deg); }
+    }
+
+    .slot-machine-shell.win-pulse {
+      animation: cabinetWinPulse 0.75s ease-in-out 2;
+    }
+
+    .slot-machine-shell.jackpot-active {
+      border-color: #fde047;
+      animation: jackpotAura 0.45s ease-in-out infinite alternate;
+    }
+
+    @keyframes cabinetWinPulse {
+      0%, 100% {
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 0 0 rgba(74, 222, 128, 0);
+      }
+      50% {
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65), 0 0 28px rgba(74, 222, 128, 0.85);
+      }
+    }
+
+    @keyframes jackpotAura {
+      from {
+        box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), 0 0 42px rgba(244, 63, 94, 0.45);
+      }
+      to {
+        box-shadow: 0 0 36px rgba(74, 222, 128, 0.9), 0 0 60px rgba(250, 204, 21, 0.75);
+      }
+    }
+
+    .jackpot-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle, rgba(126, 34, 206, 0.74) 0%, rgba(15, 5, 24, 0.92) 75%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .jackpot-banner.show {
+      display: flex;
+      animation: fadeJackpot 0.35s ease;
+    }
+
+    @keyframes fadeJackpot {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .jackpot-box {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px 28px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #4c0519 0%, #2e1065 100%);
+      border: 3px solid #fde047;
+      box-shadow: 0 0 45px rgba(250, 204, 21, 0.85);
+      animation: jackpotZoom 0.55s ease infinite alternate;
+      max-width: 92vw;
+    }
+
+    @keyframes jackpotZoom {
+      from { transform: scale(1) rotate(-1deg); }
+      to { transform: scale(1.05) rotate(1deg); }
+    }
+
+    .jackpot-kicker {
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #fde047;
+    }
+
+    .jackpot-heading {
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 4px 0;
+      background: linear-gradient(90deg, #fde047, #4ade80, #38bdf8, #fde047);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .jackpot-winner {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fef08a;
+      margin-bottom: 6px;
+    }
+
+    .jackpot-amount {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 4px 18px rgba(74, 222, 128, 0.7);
+    }
+
+    .jackpot-gift {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #fde047;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid #4ade80;
+      border-radius: 999px;
+      padding: 5px 12px;
+      display: inline-block;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -18px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      animation: fallConfetti linear forwards;
+    }
+
+    @keyframes fallConfetti {
+      to {
+        transform: translateY(105dvh) rotate(720deg);
+        opacity: 0.95;
+      }
+    }
+
+    .top-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-live-announcement {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(120, 53, 15, 0.96) 0%, rgba(161, 98, 7, 0.96) 50%, rgba(120, 53, 15, 0.96) 100%);
+      border: 2px solid #fde047;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.65);
+      color: #fffbeb;
+      font-size: 0.88rem;
+      font-weight: 900;
+      text-align: center;
+      animation: adminBannerPop 0.28s ease-out;
+    }
+
+    .admin-live-announcement.show {
+      display: flex;
+    }
+
+    .admin-role-badge {
+      background: #fde047;
+      color: #291100;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    @keyframes adminBannerPop {
+      from { transform: translateY(-6px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .big-win-badge {
+      background: linear-gradient(180deg, #4b1866 0%, #240836 100%);
+      border: 2px solid var(--gold-mid);
+      border-radius: 12px;
+      padding: 5px 11px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+    }
+
+    .big-win-badge .bw-title {
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #fde047;
+      text-shadow: 0 2px 0 #7e22ce;
+    }
+
+    .big-win-badge .bw-mult {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .banner-callout {
+      flex: 1;
+      min-width: 190px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #fef08a;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(24, 8, 30, 0.5);
+      border: 1px solid rgba(255, 224, 130, 0.25);
+    }
+
+    .luck-counter-box {
+      width: 132px;
+      height: 54px;
+      border-radius: 12px;
+      border: 2px solid #fde047;
+      background: linear-gradient(180deg, #0f2419 0%, #07130d 100%);
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.5), inset 0 0 12px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .luck-counter-box::before,
+    .luck-counter-box::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 12px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .luck-counter-box::before {
+      top: 0;
+      background: linear-gradient(180deg, rgba(7, 19, 13, 0.92), transparent);
+    }
+
+    .luck-counter-box::after {
+      bottom: 0;
+      background: linear-gradient(0deg, rgba(7, 19, 13, 0.92), transparent);
+    }
+
+    .luck-counter-box.drawing-now {
+      border-color: #38bdf8;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.95);
+    }
+
+    .luck-counter-track {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .luck-counter-row {
+      height: 27px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: rgba(134, 239, 172, 0.65);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .luck-counter-row.is-selected {
+      color: #4ade80;
+      font-size: 0.95rem;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.85);
+    }
+
+    .cabinet-frame {
+      background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold-mid) 18%, var(--gold-dark) 50%, var(--gold-mid) 85%, var(--gold-light) 100%);
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.7),
+        0 10px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    body.event-christmas-theme .cabinet-frame {
+      background: linear-gradient(180deg, #ffffff 0%, #ef4444 22%, #166534 55%, #ef4444 85%, #ffffff 100%);
+    }
+
+    .cabinet-inner {
+      background: linear-gradient(180deg, #3a1a07 0%, #241004 100%);
+      border-radius: 15px;
+      padding: 7px 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ladder-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fde68a;
+      flex-wrap: wrap;
+    }
+
+    .active-luck-badge {
+      background: rgba(74, 222, 128, 0.16);
+      border: 1px solid #4ade80;
+      color: #86efac;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cycle-timer-badge {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      color: #fde047;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .all-numbers-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 4px 8px;
+      background: rgba(0, 0, 0, 0.34);
+      border-radius: 10px;
+      border: 1px solid rgba(253, 224, 71, 0.2);
+      scrollbar-width: none;
+    }
+
+    .all-numbers-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .num-chip {
+      flex: 0 0 auto;
+      min-width: 42px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 3px 6px;
+      border-radius: 7px;
+      color: rgba(255, 240, 190, 0.58);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 200, 90, 0.14);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .num-chip.active {
+      color: #fffbeb;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.72) 0%, rgba(180, 83, 9, 0.5) 100%);
+      border-color: #fde047;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+      transform: scale(1.08);
+    }
+
+    .reels-board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: linear-gradient(180deg, #f9eccb 0%, #f6e7c6 50%, #ead29f 100%);
+      border-radius: 12px;
+      padding: 8px;
+      border: 2px solid #c98d32;
+      box-shadow: inset 0 5px 14px rgba(68, 34, 6, 0.45);
+    }
+
+    body.event-christmas-theme .reels-board {
+      background: linear-gradient(180deg, #ecfdf5 0%, #fef2f2 55%, #dbeafe 100%);
+      border-color: #dc2626;
+    }
+
+    .reel-col {
+      position: relative;
+      height: 252px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: rgba(255, 250, 236, 0.58);
+      border-right: 1px solid rgba(154, 85, 8, 0.25);
+    }
+
+    .reel-col:last-child {
+      border-right: none;
+    }
+
+    .reel-col.spinning .symbol-cell svg {
+      filter: blur(1.1px) drop-shadow(0 4px 4px rgba(45, 20, 4, 0.35));
+    }
+
+    .reel-strip {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+    }
+
+    .symbol-cell {
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .symbol-cell svg {
+      width: 62px;
+      height: 62px;
+      filter: drop-shadow(0 4px 4px rgba(45, 20, 4, 0.35));
+      transition: transform 0.22s ease, filter 0.22s ease;
+    }
+
+    .cell-overlay-tag {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.15;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .cell-overlay-tag.bomb-tag {
+      background: rgba(220, 38, 38, 0.92);
+      color: #ffffff;
+      border: 1px solid #fecaca;
+      animation: bombPulse 0.6s ease infinite alternate;
+    }
+
+    .cell-overlay-tag.snowball-tag {
+      background: rgba(2, 132, 199, 0.92);
+      color: #ffffff;
+      border: 1px solid #bae6fd;
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.9);
+    }
+
+    .cell-overlay-tag.crazy-tag {
+      background: rgba(147, 51, 234, 0.92);
+      color: #fde047;
+      border: 1px solid #f0abfc;
+    }
+
+    @keyframes bombPulse {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.12); }
+    }
+
+    .symbol-cell.win-highlight {
+      background: radial-gradient(circle, rgba(74, 222, 128, 0.48) 0%, rgba(250, 204, 21, 0.18) 75%, transparent 100%);
+      border-radius: 10px;
+      animation: symbolPop 0.55s ease infinite alternate;
+    }
+
+    @keyframes symbolPop {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .symbol-cell.win-highlight svg {
+      transform: scale(1.15);
+      filter: drop-shadow(0 0 11px rgba(34, 197, 94, 0.95));
+    }
+
+    .controls-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 4px 4px 2px;
+    }
+
+    .left-meters,
+    .right-meters {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 224, 130, 0.4);
+      background: rgba(24, 10, 26, 0.72);
+      color: #fde68a;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .meter-box {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      gap: 2px;
+    }
+
+    .meter-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: rgba(255, 240, 205, 0.85);
+    }
+
+    .meter-val {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .bet-select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1.5px solid #fde047;
+      background: #240c36;
+      color: #fde047;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .bet-select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .meter-val.points-accent {
+      color: #fde047;
+    }
+
+    .meter-val.win-accent {
+      color: #4ade80;
+    }
+
+    .spin-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .round-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 2px solid #fde047;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.78rem;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .round-btn.active-mode {
+      background: linear-gradient(180deg, #4ade80 0%, #15803d 100%);
+      color: #052e16;
+    }
+
+    .spin-main-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      border: 3px solid #fffbeb;
+      background: radial-gradient(circle at 35% 28%, #fde047 0%, #f59e0b 55%, #b45309 100%);
+      color: #3b1400;
+      font-size: 1.65rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+
+    .spin-main-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .spin-main-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-toast {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #4ade80;
+      min-height: 20px;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+    }
+
+    .events-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(12, 4, 20, 0.72);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      min-height: 36px;
+    }
+
+    .event-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .event-pill.ev-luck {
+      background: rgba(22, 163, 74, 0.25);
+      border-color: #4ade80;
+      color: #86efac;
+    }
+
+    .event-pill.ev-crazy {
+      background: rgba(147, 51, 234, 0.3);
+      border-color: #e879f9;
+      color: #f5d0fe;
+    }
+
+    .event-pill.ev-danger {
+      background: rgba(220, 38, 38, 0.3);
+      border-color: #f87171;
+      color: #fecaca;
+    }
+
+    .event-pill.ev-christmas {
+      background: rgba(2, 132, 199, 0.28);
+      border-color: #7dd3fc;
+      color: #e0f2fe;
+    }
+
+    .events-empty-note {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .info-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 4, 18, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 50;
+    }
+
+    .info-overlay.open {
+      display: flex;
+    }
+
+    .info-card {
+      width: 100%;
+      max-width: 500px;
+      background: #1b0b26;
+      border: 2px solid #f5b935;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .info-card h3 {
+      color: #fde047;
+      font-size: 1.06rem;
+      text-align: center;
+    }
+
+    .invoice-paper {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 14px;
+      border: 2px dashed #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .invoice-top {
+      text-align: center;
+      border-bottom: 1.5px dashed #cbd5e1;
+      padding-bottom: 8px;
+    }
+
+    .invoice-brand {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #065f46;
+      letter-spacing: 0.04em;
+    }
+
+    .invoice-sub {
+      font-size: 0.72rem;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .invoice-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 4px;
+    }
+
+    .invoice-row span {
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .invoice-row strong {
+      color: #0f172a;
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .invoice-total-box {
+      background: #ecfdf5;
+      border: 1.5px solid #10b981;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      color: #065f46;
+      font-size: 0.95rem;
+    }
+
+    .win-choice-amount {
+      text-align: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 2px 10px rgba(74, 222, 128, 0.45);
+      padding: 6px 0;
+    }
+
+    .win-choice-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: #f3e8ff;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-gold {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #261000;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-green {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .leaderboard-list {
+        max-height: 210px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 6px;
+        align-items: flex-start;
+      }
+
+      .slot-machine-shell {
+        padding: 10px 10px 8px;
+        border-radius: 16px;
+        gap: 7px;
+      }
+
+      .jackpot-heading {
+        font-size: 1.45rem;
+      }
+
+      .jackpot-amount {
+        font-size: 1.65rem;
+      }
+
+      .top-banner {
+        gap: 6px;
+      }
+
+      .big-win-badge {
+        padding: 4px 8px;
+      }
+
+      .big-win-badge .bw-title {
+        font-size: 0.78rem;
+      }
+
+      .big-win-badge .bw-mult {
+        font-size: 0.95rem;
+      }
+
+      .banner-callout {
+        min-width: 130px;
+        font-size: 0.74rem;
+        padding: 5px 7px;
+      }
+
+      .luck-counter-box {
+        width: 116px;
+        height: 48px;
+      }
+
+      .luck-counter-row {
+        height: 24px;
+        font-size: 0.74rem;
+      }
+
+      .luck-counter-row.is-selected {
+        font-size: 0.84rem;
+      }
+
+      .ladder-header-bar {
+        padding: 0 4px;
+        font-size: 0.68rem;
+      }
+
+      .reels-board {
+        gap: 4px;
+        padding: 6px;
+      }
+
+      .reel-col {
+        height: 186px;
+      }
+
+      .symbol-cell {
+        height: 62px;
+      }
+
+      .symbol-cell svg {
+        width: 44px;
+        height: 44px;
+      }
+
+      .controls-dock {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .left-meters,
+      .right-meters {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .meter-label {
+        font-size: 0.64rem;
+      }
+
+      .meter-val {
+        font-size: 0.94rem;
+      }
+
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+      }
+
+      .spin-cluster {
+        width: 100%;
+        justify-content: center;
+        gap: 14px;
+      }
+
+      .round-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 0.72rem;
+      }
+
+      .spin-main-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 1.45rem;
+      }
+
+      .win-choice-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snowfall-layer" id="snowfallLayer"></div>
+
+  <section class="blocked-screen" id="blockedScreen">
+    <h2>ACCESO RESTRINGIDO</h2>
+    <p>Ingrese a minijuego para jugar este juego</p>
+    <a class="blocked-link-btn" href="minijuego.html">Ir a Minijuego</a>
+  </section>
+
+  <div class="center-pip-body" id="centerPipBody"></div>
+
+  <div class="jackpot-banner" id="jackpotBanner">
+    <div class="jackpot-box">
+      <div class="jackpot-kicker">🎉 ¡FELICIDADES A TODOS! 🎉</div>
+      <div class="jackpot-heading" id="jackpotHeading">¡COFRE GANADO!</div>
+      <div class="jackpot-winner" id="jackpotWinner">Ganador: Usuario</div>
+      <div class="jackpot-amount" id="jackpotAmount">+0 PTS</div>
+      <div class="jackpot-gift" id="jackpotGift">🎁 ¡Anuncio de premio: +50 PTS para todos!</div>
+    </div>
+  </div>
+
+  <div class="game-layout" id="gameLayout">
+    <main class="slot-machine-shell" id="slotApp">
+      <div class="top-banner">
+        <div class="big-win-badge">
+          <span class="bw-title">COFRE MÁX</span>
+          <span class="bw-mult">1.000.000</span>
+        </div>
+        <div class="banner-callout" id="bannerCallout">
+          Cofre en tiempo real • +50 PTS para todos al ganar cofre
+        </div>
+
+        <div class="luck-counter-box" id="luckCounterBox" title="Sorteo de suerte x1 hasta x100 cada 2 minutos">
+          <div class="luck-counter-track" id="luckCounterTrack"></div>
+        </div>
+      </div>
+
+      <div class="admin-live-announcement" id="adminLiveAnnouncement">
+        <span>👑🤴</span>
+        <span class="admin-role-badge">ADMIN</span>
+        <span id="adminLiveAnnouncementText"></span>
+      </div>
+
+      <div class="cabinet-frame">
+        <div class="cabinet-inner">
+          <div class="ladder-header-bar">
+            <span>SORTEO SUERTE X1 AL X100</span>
+            <span class="active-luck-badge" id="activeLuckMultiplierBadge">🍀 SUERTE SORTEADA: x1</span>
+            <span class="cycle-timer-badge" id="cycleTimerBadge">Sorteo en: 02:00</span>
+          </div>
+
+          <div class="all-numbers-strip" id="allNumbersStrip"></div>
+
+          <div class="reels-board" id="reelsBoard">
+            <div class="reel-col" data-reel="0"><div class="reel-strip"></div></div>
+            <div class="reel-col" data-reel="1"><div class="reel-strip"></div></div>
+            <div class="reel-col" data-reel="2"><div class="reel-strip"></div></div>
+            <div class="reel-col" data-reel="3"><div class="reel-strip"></div></div>
+            <div class="reel-col" data-reel="4"><div class="reel-strip"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-dock">
+        <div class="left-meters">
+          <button type="button" class="icon-btn" id="paytableBtn" title="Tabla de pagos y reglas">☰</button>
+          <div class="meter-box">
+            <span class="meter-label">APOSTAR</span>
+            <select id="betSelect" class="bet-select" title="Selecciona cuánto apostar">
+              <option value="5">5 PTS</option>
+              <option value="10">10 PTS</option>
+              <option value="15">15 PTS</option>
+              <option value="30">30 PTS</option>
+              <option value="40">40 PTS</option>
+              <option value="50">50 PTS</option>
+              <option value="60">60 PTS</option>
+              <option value="70">70 PTS</option>
+              <option value="80">80 PTS</option>
+              <option value="90">90 PTS</option>
+              <option value="max">MÁX</option>
+            </select>
+          </div>
+          <div class="meter-box">
+            <span class="meter-label">COSTO GIRO</span>
+            <span class="meter-val points-accent" id="costVal">5 PTS</span>
+          </div>
+        </div>
+
+        <div class="spin-cluster">
+          <button type="button" class="round-btn" id="autoBtn" title="Giro automático">AUTO</button>
+          <button type="button" class="spin-main-btn" id="spinBtn" title="Girar">➤</button>
+          <button type="button" class="round-btn" id="turboBtn" title="Modo turbo">⚡</button>
+        </div>
+
+        <div class="right-meters">
+          <div class="meter-box">
+            <span class="meter-label">PREMIO</span>
+            <span class="meter-val win-accent" id="winVal">0 PTS</span>
+          </div>
+          <div class="meter-box">
+            <span class="meter-label">PUNTOS</span>
+            <span class="meter-val points-accent" id="pointsVal">0 PTS</span>
+          </div>
+          <button type="button" class="icon-btn" id="soundBtn" title="Sonido y música">🔊</button>
+        </div>
+      </div>
+
+      <div class="status-toast" id="statusToast"></div>
+
+      <div class="events-bottom-bar" id="eventsBottomBar">
+        <span class="events-empty-note">Eventos: 🍀 Luck • 🤪 Crazy Hour • 💣 Danger • 🎄❄️ Christmas (x5) — Actívalos en admin</span>
+      </div>
+    </main>
+
+    <aside class="side-column">
+      <section class="redeem-card" id="redeemCard">
+        <div class="redeem-header">
+          <span class="redeem-title">💵 CANJEAR PUNTOS POR DINERO</span>
+          <span class="redeem-rate-badge" id="redeemRateBadge">EN VIVO</span>
+        </div>
+
+        <div class="redeem-claimed-box">
+          <span>Saldo Wallet (bancomovil-421ff):</span>
+          <strong id="redeemClaimedUsd" style="color:#4ade80;">$0.00 USD</strong>
+        </div>
+
+        <div class="redeem-tiers-grid" id="redeemTiersGrid"></div>
+
+        <div class="redeem-preview">
+          <span id="redeemSelectedLabel">Paquete: 1 TRILLÓN</span>
+          <strong id="redeemPreviewUsd">$0.05 USD</strong>
+        </div>
+
+        <button type="button" class="redeem-submit-btn" id="redeemSubmitBtn">CANJEAR Y GENERAR FACTURA</button>
+        <div class="redeem-feedback" id="redeemFeedback"></div>
+
+        <div class="redeem-history-title">📋 Movimientos de Canje (toca para ver factura):</div>
+        <div class="redeem-history" id="redeemHistory"></div>
+      </section>
+
+      <section class="poll-card" id="pollCard">
+        <div class="poll-header">
+          <span class="poll-title">🗳️ VOTACIÓN EN VIVO</span>
+          <span class="poll-timer" id="pollTimer">00:00</span>
+        </div>
+        <div class="poll-question" id="pollQuestion">Cargando votación...</div>
+        <div class="poll-options-list" id="pollOptionsList"></div>
+        <div class="poll-bot-feed" id="pollBotFeed">🤖 Esperando 5s para que los bots emitan su único voto...</div>
+      </section>
+
+      <section class="chest-card">
+        <div class="chest-header">
+          <span class="chest-title">
+            <span class="chest-icon" id="chestIcon">🧰</span>
+            <span>COFRE EN VIVO</span>
+          </span>
+          <span class="luck-pill" id="luckBadge">🍀 SUERTE</span>
+        </div>
+
+        <div class="chest-pool-box">
+          <span class="chest-pool-label">MÁX. 1.000.000 PTS</span>
+          <span class="chest-pool-amount" id="chestPoolVal">35 PTS</span>
+        </div>
+
+        <div class="chest-rule-note">Al ganar el cofre: aviso a todos + <strong>+50 PTS</strong> de regalo.</div>
+
+        <div class="activity-ticker" id="activityTicker">
+          🔴 Conectando cofre en línea...
+        </div>
+      </section>
+
+      <section class="leaderboard-card">
+        <div class="leaderboard-title">
+          <span>🏆 CLASIFICACIÓN</span>
+          <span style="font-size:0.7rem;color:#cbd5e1;">Ganado / Perdido</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- MODAL DE FACTURA / COMPROBANTE DE CANJE -->
+  <div class="info-overlay" id="invoiceModal">
+    <div class="info-card">
+      <h3>🧾 FACTURA Y MOVIMIENTO DE CANJE</h3>
+      <div class="invoice-paper" id="invoicePaper"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-green" id="copyInvoiceBtn">Copiar Factura</button>
+        <button type="button" class="btn-gold" id="closeInvoiceBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-overlay" id="winChoiceModal">
+    <div class="info-card">
+      <h3>GANASTE PUNTOS</h3>
+      <div class="win-choice-amount" id="winChoiceAmount">+0 PTS</div>
+      <div class="win-choice-actions">
+        <button type="button" class="btn-green" id="collectWinBtn">RECOGER</button>
+        <button type="button" class="btn-gold" id="keepSpinningBtn">SEGUIR GIRANDO</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-overlay" id="paytableModal">
+    <div class="info-card">
+      <h3>Tabla de Pagos y Eventos</h3>
+      <div class="info-list" id="paytableContent"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-gold" id="closePaytableBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      getDocs,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const blockedScreen = document.getElementById("blockedScreen");
+    const gameLayoutEl = document.getElementById("gameLayout");
+    const slotAppEl = document.getElementById("slotApp");
+    const snowfallLayerEl = document.getElementById("snowfallLayer");
+
+    const params = new URLSearchParams(window.location.search);
+    const launchedFromMinijuego =
+      window.parent !== window ||
+      window.name === "MINIJUEGO_FRAME" ||
+      params.get("desde") === "minijuego" ||
+      params.get("desde") === "novawallet";
+
+    if (!launchedFromMinijuego) {
+      gameLayoutEl.style.display = "none";
+      blockedScreen.classList.add("active");
+    } else {
+      const bancoMovilConfig = {
+        apiKey: "AIzaSyAAQ4f1wD8W3WOoZANRO5KvOJW2gfP_wwE",
+        authDomain: "bancomovil-421ff.firebaseapp.com",
+        projectId: "bancomovil-421ff",
+        storageBucket: "bancomovil-421ff.firebasestorage.app",
+        messagingSenderId: "280973267975",
+        appId: "1:280973267975:web:c99d0bc0cd665faee346a2",
+        measurementId: "G-LJH4R34Y63"
+      };
+
+      const app = initializeApp(bancoMovilConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const LUCKY_ACCOUNT_EMAIL = "delrosarioandy63@gmail.com";
+      const LOCAL_POINTS_KEY = "hub_minijuegos_local_points_v2";
+      const EXPLICIT_ZERO_FLAG_KEY = "hub_minijuegos_explicit_zero_v1";
+      const LOCAL_NET_DELTA_KEY = "hub_minijuegos_player_net_delta_v1";
+      const LOCAL_BOTS_KEY = "hub_minijuegos_local_bots_v3";
+      const CHEST_STORAGE_KEY = "hub_minijuegos_chest_pool_v1";
+      const LAST_CELEBRATION_KEY = "hub_minijuegos_last_chest_event_v1";
+      const CYCLE_RESET_KEY = "hub_minijuegos_x100_cycle_start_v1";
+      const CYCLE_MULT_KEY = "hub_minijuegos_x100_drawn_mult_v1";
+      const LOCAL_POLL_KEY = "hub_minijuegos_live_poll_v1";
+      const BOMB_PENALTY_STORAGE_KEY = "hub_minijuegos_bomb_penalty_v1";
+      const BOMB_MAX_STORAGE_KEY = "hub_minijuegos_bomb_max_v1";
+      const REAL_SESSION_UID_KEY = "hub_minijuegos_real_session_uid_v1";
+      const REDEEM_HISTORY_KEY = "hub_minijuegos_redeem_history_v2";
+
+      const TRILLION = 1_000_000_000_000;
+      const DEFAULT_REDEEM_TIERS = [
+        { id: "1t", label: "1 TRILLÓN", points: 1 * TRILLION, usd: 0.05 },
+        { id: "2t", label: "2 TRILLONES", points: 2 * TRILLION, usd: 0.10 },
+        { id: "5t", label: "5 TRILLONES", points: 5 * TRILLION, usd: 0.20 },
+        { id: "30t", label: "30 TRILLONES", points: 30 * TRILLION, usd: 0.40 },
+        { id: "80t", label: "80 TRILLONES", points: 80 * TRILLION, usd: 0.60 },
+        { id: "100t", label: "100 TRILLONES", points: 100 * TRILLION, usd: 0.90 }
+      ];
+
+      let activeRedeemTiers = DEFAULT_REDEEM_TIERS.map((t) => ({ ...t }));
+
+      function sanitizeRedeemTiers(list) {
+        if (!Array.isArray(list) || list.length === 0) {
+          return DEFAULT_REDEEM_TIERS.map((t) => ({ ...t }));
+        }
+        const cleaned = list
+          .map((item, idx) => {
+            if (!item || typeof item !== "object") return null;
+            const pts = Math.max(1, Math.floor(Number(item.points) || 0));
+            const usd = Number(item.usd);
+            if (!Number.isFinite(usd) || usd <= 0) return null;
+            const label = String(item.label || `PAQUETE ${idx + 1}`).trim() || `PAQUETE ${idx + 1}`;
+            const id = String(item.id || `tier_${idx + 1}`);
+            return {
+              id,
+              label,
+              points: pts,
+              usd: Number(usd.toFixed(2))
+            };
+          })
+          .filter(Boolean);
+        return cleaned.length > 0 ? cleaned : DEFAULT_REDEEM_TIERS.map((t) => ({ ...t }));
+      }
+
+      const CYCLE_DURATION_MS = 2 * 60 * 1000;
+      const DEFAULT_TEST_POINTS = 35;
+      const DEFAULT_CHEST_POOL = 35;
+      const MAX_CHEST_POOL = 1000000;
+      const CHEST_ANNOUNCEMENT_GIFT_PTS = 50;
+      const MIN_BOMB_PENALTY = 5;
+      const DEFAULT_BOMB_PENALTY = 10;
+      const CHRISTMAS_SNOWBALL_MULT = 5;
+      const BASE_PAYTABLE_BET = 5;
+      const BOT_VOTE_DELAY_MS = 5000;
+      const MULTIPLIERS = Array.from({ length: 100 }, (_, idx) => idx + 1);
+      const COLS = 5;
+      const ROWS = 3;
+
+      const liveChestDocRef = doc(db, "artifacts", "bancomovil-421ff", "public", "juego2_chest");
+
+      function getWalletDocRef() {
+        return doc(db, "wallets", googleUid);
+      }
+
+      function getRedeemHistoryCollectionRef() {
+        return collection(db, "wallets", googleUid, "redeems");
+      }
+
+      function getMovementsCollectionRef() {
+        return collection(db, "wallets", googleUid, "movements");
+      }
+
+      function getTransactionsCollectionRef() {
+        return collection(db, "wallets", googleUid, "transactions");
+      }
+
+      function getOrCreateSessionUid() {
+        try {
+          let sid = localStorage.getItem(REAL_SESSION_UID_KEY);
+          if (!sid) {
+            sid = `real_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            localStorage.setItem(REAL_SESSION_UID_KEY, sid);
+          }
+          return sid;
+        } catch {
+          return `real_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+      }
+
+      const sessionRealUid = getOrCreateSessionUid();
+
+      function normalizeBombPenalty(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num) || num < MIN_BOMB_PENALTY) {
+          return DEFAULT_BOMB_PENALTY;
+        }
+        return Math.floor(num);
+      }
+
+      function loadSavedBombPenalty() {
+        try {
+          const raw = localStorage.getItem(BOMB_PENALTY_STORAGE_KEY);
+          if (raw !== null) return normalizeBombPenalty(raw);
+        } catch {
+          // ignorar
+        }
+        return DEFAULT_BOMB_PENALTY;
+      }
+
+      function saveBombPenaltyLocally(val) {
+        const clean = normalizeBombPenalty(val);
+        try {
+          localStorage.setItem(BOMB_PENALTY_STORAGE_KEY, String(clean));
+        } catch {
+          // ignorar
+        }
+        return clean;
+      }
+
+      function getBombPenalty() {
+        const minVal = Math.max(MIN_BOMB_PENALTY, Math.floor(Number(eventState?.bombMin) || MIN_BOMB_PENALTY));
+        const maxVal = Math.max(minVal, Math.floor(Number(eventState?.bombMax) || minVal));
+        if (eventState?.bombRandomRange) {
+          return minVal + Math.floor(Math.random() * (maxVal - minVal + 1));
+        }
+        const evVal = Number(eventState?.bombPenalty);
+        if (Number.isFinite(evVal) && evVal >= MIN_BOMB_PENALTY) {
+          return Math.floor(evVal);
+        }
+        return loadSavedBombPenalty();
+      }
+
+      function readParentPoints() {
+        try {
+          if (window.parent && window.parent !== window) {
+            const p = window.parent;
+            const candidates = [p.points, p.userPoints, p.currentPoints, p.gamePoints];
+            for (const c of candidates) {
+              if (typeof c === "number" && Number.isFinite(c) && c >= 0) {
+                return Math.floor(c);
+              }
+            }
+            const pill = p.document?.getElementById("playPointsPill");
+            if (pill?.textContent) {
+              const match = pill.textContent.match(/-?\d[\d.,]*/);
+              if (match) {
+                const parsed = Number(match[0].replace(/[.,]/g, ""));
+                if (Number.isFinite(parsed) && parsed >= 0) return Math.floor(parsed);
+              }
+            }
+          }
+        } catch {
+          // ignorar
+        }
+        return null;
+      }
+
+      function hasExplicitZeroBalance() {
+        try {
+          return localStorage.getItem(EXPLICIT_ZERO_FLAG_KEY) === "1";
+        } catch {
+          return false;
+        }
+      }
+
+      function setExplicitZeroBalance(isZero) {
+        try {
+          if (isZero) {
+            localStorage.setItem(EXPLICIT_ZERO_FLAG_KEY, "1");
+          } else {
+            localStorage.removeItem(EXPLICIT_ZERO_FLAG_KEY);
+          }
+        } catch {
+          // ignorar
+        }
+      }
+
+      function resolveInitialPoints({ parentPts, firestorePts, localPts }) {
+        const candidates = [parentPts, firestorePts, localPts].filter(
+          (v) => typeof v === "number" && Number.isFinite(v) && v >= 0
+        );
+        const positiveCandidates = candidates.filter((v) => v > 0);
+        if (positiveCandidates.length > 0) {
+          return Math.max(...positiveCandidates);
+        }
+        if (candidates.length > 0 && hasExplicitZeroBalance()) {
+          return 0;
+        }
+        return DEFAULT_TEST_POINTS;
+      }
+
+      function loadSavedNetDelta() {
+        try {
+          const raw = sessionStorage.getItem(LOCAL_NET_DELTA_KEY) ?? localStorage.getItem(LOCAL_NET_DELTA_KEY);
+          const n = Number(raw);
+          return Number.isFinite(n) ? Math.trunc(n) : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveNetDelta(val) {
+        const clamped = Math.trunc(Number(val) || 0);
+        try {
+          sessionStorage.setItem(LOCAL_NET_DELTA_KEY, String(clamped));
+          localStorage.setItem(LOCAL_NET_DELTA_KEY, String(clamped));
+        } catch {
+          // ignorar
+        }
+      }
+
+      function loadRedeemHistory() {
+        try {
+          const raw = localStorage.getItem(REDEEM_HISTORY_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveRedeemHistory(list) {
+        try {
+          localStorage.setItem(REDEEM_HISTORY_KEY, JSON.stringify(list.slice(0, 15)));
+        } catch {
+          // ignorar
+        }
+      }
+
+      const PAYLINES = [
+        [1, 1, 1, 1, 1],
+        [0, 0, 0, 0, 0],
+        [2, 2, 2, 2, 2],
+        [0, 1, 2, 1, 0],
+        [2, 1, 0, 1, 2]
+      ];
+
+      const SYMBOLS = [
+        {
+          id: "diamond",
+          name: "DIAMANTE MAYOR",
+          isFruit: false,
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 2,
+          luckyWeight: 6,
+          points3: 25,
+          points4: 150,
+          points5: 1000,
+          svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#311042" stroke="#fde047" stroke-width="2.5"/><polygon points="20,16 44,16 54,28 32,52 10,28" fill="#38bdf8" stroke="#fef08a" stroke-width="2"/><polygon points="20,16 32,28 44,16" fill="#bae6fd"/><text x="32" y="56" text-anchor="middle" font-size="8" font-weight="900" fill="#fde047">MAYOR</text></svg>`
+        },
+        {
+          id: "chest",
+          name: "COFRE (5 en línea = Cofre)",
+          isFruit: false,
+          isWild: false,
+          isScatter: false,
+          isChest: true,
+          weight: 2.2,
+          luckyWeight: 9,
+          points3: 4,
+          points4: 18,
+          points5: 80,
+          svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#451a03" stroke="#fbbf24" stroke-width="2.5"/><rect x="14" y="24" width="36" height="24" rx="5" fill="#d97706" stroke="#fde68a" stroke-width="2"/><path d="M14 26 C14 16 50 16 50 26 Z" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/><rect x="28" y="28" width="8" height="12" rx="2" fill="#fde047"/></svg>`
+        },
+        {
+          id: "wild",
+          name: "WILD (Campana)",
+          isFruit: false,
+          isWild: true,
+          isScatter: false,
+          isChest: false,
+          weight: 3,
+          luckyWeight: 7,
+          points3: 10,
+          points4: 50,
+          points5: 500,
+          svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#16a34a" stroke="#86efac" stroke-width="2.5"/><path d="M20 38 C20 22 25 16 32 16 C39 16 44 22 44 38 L48 43 H16 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><circle cx="32" cy="46" r="4.5" fill="#f97316"/><text x="32" y="55" text-anchor="middle" font-size="9" font-weight="900" fill="#fde047">WILD</text></svg>`
+        },
+        {
+          id: "scatter",
+          name: "SCATTER (Estrella)",
+          isFruit: false,
+          isWild: false,
+          isScatter: true,
+          isChest: false,
+          weight: 4,
+          luckyWeight: 6,
+          points3: 5,
+          points4: 25,
+          points5: 250,
+          svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.5"/><polygon points="32,12 37,25 51,26 40,35 43,49 32,41 21,49 24,35 13,26 27,25" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/><text x="32" y="55" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fde047">SCATTER</text></svg>`
+        },
+        {
+          id: "seven",
+          name: "7 Dorado",
+          isFruit: false,
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 5,
+          luckyWeight: 8,
+          points3: 6,
+          points4: 35,
+          points5: 350,
+          svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/><path d="M17 17 H47 L31 49 H22 L36 24 H17 Z" fill="#fde047" stroke="#ea580c" stroke-width="2.5" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: "pineapple",
+          name: "Piña",
+          isFruit: true,
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 7,
+          luckyWeight: 9,
+          points3: 4,
+          points4: 18,
+          points5: 160,
+          svg: `<svg viewBox="0 0 64 64"><path d="M32 6 L24 18 L32 15 L40 18 Z" fill="#16a34a"/><path d="M20 12 L16 20 L25 19 Z" fill="#22c55e"/><path d="M44 12 L48 20 L39 19 Z" fill="#22c55e"/><ellipse cx="32" cy="38" rx="15" ry="19" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><path d="M21 28 L43 46 M43 28 L21 46 M19 38 L45 38" stroke="#d97706" stroke-width="2"/></svg>`
+        },
+        {
+          id: "strawberry",
+          name: "Fresa",
+          isFruit: true,
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 9,
+          luckyWeight: 10,
+          points3: 3,
+          points4: 14,
+          points5: 120,
+          svg: `<svg viewBox="0 0 64 64"><path d="M16 24 C16 17 48 17 48 24 C50 38 40 53 32 55 C24 53 14 38 16 24 Z" fill="#f43f5e" stroke="#be123c" stroke-width="2"/><path d="M22 18 L32 23 L42 18 L35 13 L29 13 Z" fill="#22c55e"/><circle cx="26" cy="31" r="1.8" fill="#fef08a"/><circle cx="38" cy="31" r="1.8" fill="#fef08a"/><circle cx="32" cy="39" r="1.8" fill="#fef08a"/><circle cx="28" cy="46" r="1.8" fill="#fef08a"/><circle cx="36" cy="46" r="1.8" fill="#fef08a"/></svg>`
+        },
+        {
+          id: "cherry",
+          name: "Cereza",
+          isFruit: true,
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 11,
+          luckyWeight: 11,
+          points3: 2,
+          points4: 10,
+          points5: 80,
+          svg: `<svg viewBox="0 0 64 64"><path d="M22 38 Q26 16 44 12 Q34 22 42 40" stroke="#16a34a" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="21" cy="43" r="10" fill="#dc2626" stroke="#991b1b" stroke-width="2"/><circle cx="43" cy="44" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><circle cx="18" cy="40" r="2.8" fill="#fca5a5"/><circle cx="40" cy="41" r="2.8" fill="#fca5a5"/></svg>`
+        },
+        {
+          id: "raspberry",
+          name: "Frambuesa",
+          isFruit: true,
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 10,
+          luckyWeight: 10,
+          points3: 2,
+          points4: 8,
+          points5: 90,
+          svg: `<svg viewBox="0 0 64 64"><circle cx="23" cy="24" r="7" fill="#e11d48"/><circle cx="39" cy="24" r="7" fill="#be123c"/><circle cx="19" cy="35" r="7" fill="#f43f5e"/><circle cx="31" cy="34" r="7.5" fill="#e11d48"/><circle cx="43" cy="35" r="7" fill="#be123c"/><circle cx="25" cy="46" r="7" fill="#be123c"/><circle cx="37" cy="46" r="7" fill="#9f1239"/><path d="M31 17 L23 11 M31 17 L31 9 M31 17 L39 11" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/></svg>`
+        },
+        {
+          id: "banana",
+          name: "Plátano",
+          isFruit: true,
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 14,
+          luckyWeight: 12,
+          points3: 1,
+          points4: 4,
+          points5: 25,
+          svg: `<svg viewBox="0 0 64 64"><path d="M14 44 C26 48 44 36 49 14 C52 24 46 48 24 52 C17 53 12 49 14 44 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><path d="M47 12 L52 10 L51 15 Z" fill="#78350f"/></svg>`
+        },
+        {
+          id: "grape",
+          name: "Uva",
+          isFruit: true,
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 18,
+          luckyWeight: 14,
+          points3: 1,
+          points4: 3,
+          points5: 15,
+          svg: `<svg viewBox="0 0 64 64"><circle cx="24" cy="20" r="8" fill="#9333ea"/><circle cx="38" cy="20" r="8" fill="#7e22ce"/><circle cx="18" cy="31" r="8" fill="#a855f7"/><circle cx="31" cy="31" r="8.5" fill="#9333ea"/><circle cx="44" cy="31" r="8" fill="#6b21a8"/><circle cx="24" cy="42" r="8" fill="#7e22ce"/><circle cx="37" cy="42" r="8" fill="#6b21a8"/><circle cx="31" cy="52" r="7.5" fill="#581c87"/><path d="M31 14 Q36 5 46 8" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="11" rx="7" ry="4" fill="#22c55e"/></svg>`
+        },
+        {
+          id: "watermelon",
+          name: "Sandía",
+          isFruit: true,
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 20,
+          luckyWeight: 14,
+          points3: 1,
+          points4: 2,
+          points5: 10,
+          svg: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="34" rx="22" ry="16" fill="#22c55e" stroke="#14532d" stroke-width="2"/><path d="M16 24 Q20 34 16 44 M26 19 Q30 34 26 49 M38 19 Q42 34 38 49 M48 24 Q44 34 48 44" stroke="#15803d" stroke-width="3.5" fill="none"/><path d="M29 18 Q32 10 38 12" stroke="#16a34a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
+        }
+      ];
+
+      const FRUIT_SYMBOLS = SYMBOLS.filter((s) => s.isFruit);
+
+      const BOT_FIRST_NAMES = [
+        "Mateo", "Valen", "Diego", "Sofi", "Lucas", "Camila", "Nico", "Vale",
+        "Adrian", "Keyla", "Sebas", "Mia", "Thiago", "Isabella", "Emiliano", "Luna",
+        "Joaquin", "Abril", "Gabriel", "Elena", "Kevin", "Danilo", "Ariana", "Samuel",
+        "Renata", "Gael", "Zoe", "Bastian", "Paula", "Jhostin", "Melany", "Cristian"
+      ];
+
+      const BOT_SUFFIXES = [
+        "R88", "24", "K9", "77", "M12", "V5", "Z31", "P90",
+        "44", "18", "X", "Pro", "VIP", "GO", "7", "99",
+        "EC", "YT", "LP", "HD", "04", "16", "23", "81"
+      ];
+
+      function generateRandomBotName(usedSet) {
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const base = BOT_FIRST_NAMES[Math.floor(Math.random() * BOT_FIRST_NAMES.length)];
+          const useNumOnly = Math.random() < 0.45;
+          const tail = useNumOnly
+            ? String(10 + Math.floor(Math.random() * 890))
+            : `${BOT_SUFFIXES[Math.floor(Math.random() * BOT_SUFFIXES.length)]}${Math.random() < 0.5 ? Math.floor(Math.random() * 99) : ""}`;
+          const sep = Math.random() < 0.65 ? "_" : "";
+          const candidate = `${base}${sep}${tail}`;
+          if (!usedSet.has(candidate)) {
+            usedSet.add(candidate);
+            return candidate;
+          }
+        }
+        return `Jugador_${Math.floor(1000 + Math.random() * 9000)}`;
+      }
+
+      const initialParentPts = readParentPoints();
+      const localInitialRaw = localStorage.getItem(LOCAL_POINTS_KEY);
+      const hasLocalInitial = localInitialRaw !== null && Number.isFinite(Number(localInitialRaw));
+      const localInitialPts = hasLocalInitial ? Math.max(0, Math.floor(Number(localInitialRaw))) : null;
+
+      let isLoggedIn = false;
+      let googleUid = "";
+      let userEmail = "";
+      let isLuckyAccount = false;
+      let tempLuckyBoost = false;
+      let points = resolveInitialPoints({
+        parentPts: initialParentPts,
+        firestorePts: null,
+        localPts: localInitialPts
+      });
+      let lastSyncedFirestorePoints = null;
+      let lastFirestoreSyncAt = 0;
+      let selectedBetOption = "5";
+      let selectedRedeemTierId = activeRedeemTiers[0]?.id || "1t";
+      let lastOpenedInvoice = null;
+      let playerNetDelta = loadSavedNetDelta();
+      let redeemHistory = loadRedeemHistory();
+      let walletBalanceUsd = 0;
+      let chestPool = DEFAULT_CHEST_POOL;
+      let chestOnlineReady = false;
+
+      let drawnLuckMultiplier = loadSavedDrawnMultiplier();
+      let cycleStartMs = loadCycleStartMs();
+      let isDrawingRandomMultiplier = false;
+      let reelScanValue = drawnLuckMultiplier;
+      let reelScanDir = 1;
+
+      const savedBombMinInit = Math.max(MIN_BOMB_PENALTY, Math.floor(Number(localStorage.getItem(BOMB_PENALTY_STORAGE_KEY)) || MIN_BOMB_PENALTY));
+      const savedBombMaxInit = Math.max(savedBombMinInit, Math.floor(Number(localStorage.getItem(BOMB_MAX_STORAGE_KEY)) || 100));
+
+      let eventState = {
+        luckUntil: 0,
+        luckMult: 1,
+        crazyUntil: 0,
+        dangerUntil: 0,
+        christmasUntil: 0,
+        bombPenalty: loadSavedBombPenalty(),
+        bombMin: savedBombMinInit,
+        bombMax: savedBombMaxInit,
+        bombRandomRange: false
+      };
+
+      let activePoll = null;
+      let userVotedOptionIdx = null;
+      let botsVotedSoFar = 0;
+      let lastPollIdTracked = "";
+      const usedPollBotNames = new Set();
+
+      let cellEffects = Array.from({ length: COLS }, () => [null, null, null]);
+      let currentGrid = Array.from({ length: COLS }, () => [
+        randomWeightedSymbol(),
+        randomWeightedSymbol(),
+        randomWeightedSymbol()
+      ]);
+
+      let lastWinPoints = 0;
+      let pendingWinPoints = 0;
+      let isSpinning = false;
+      let autoEnabled = false;
+      let turboEnabled = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+      let bgmTimer = null;
+      let bgmStep = 0;
+
+      let winChoiceOpen = false;
+      let jackpotTimer = null;
+      let lastAdminNoticeId = "";
+      let adminNoticeHideTimer = null;
+
+      function getActiveRealPlayerName() {
+        if (isLoggedIn && userEmail) {
+          return userEmail.split("@")[0];
+        }
+        return `Movil_${sessionRealUid.slice(-4)}`;
+      }
+
+      function isLuckEventActive(now = Date.now()) {
+        return Number(eventState.luckUntil) > now;
+      }
+
+      function isCrazyHourActive(now = Date.now()) {
+        return Number(eventState.crazyUntil) > now;
+      }
+
+      function isDangerEventActive(now = Date.now()) {
+        return Number(eventState.dangerUntil) > now;
+      }
+
+      function isChristmasEventActive(now = Date.now()) {
+        return Number(eventState.christmasUntil) > now;
+      }
+
+      function isLuckActive() {
+        return Boolean(isLuckyAccount || tempLuckyBoost || isLuckEventActive());
+      }
+
+      function pickRandom1To100() {
+        const roll = Math.random();
+        if (roll < 0.45) return 1 + Math.floor(Math.random() * 15);
+        if (roll < 0.78) return 16 + Math.floor(Math.random() * 35);
+        if (roll < 0.94) return 51 + Math.floor(Math.random() * 30);
+        return 81 + Math.floor(Math.random() * 20);
+      }
+
+      function loadSavedDrawnMultiplier() {
+        try {
+          const raw = Number(localStorage.getItem(CYCLE_MULT_KEY));
+          if (Number.isFinite(raw) && raw >= 1 && raw <= 100) {
+            return Math.floor(raw);
+          }
+        } catch {
+          // ignorar
+        }
+        return 1;
+      }
+
+      function loadCycleStartMs() {
+        try {
+          const raw = Number(localStorage.getItem(CYCLE_RESET_KEY));
+          if (Number.isFinite(raw) && raw > 0 && Date.now() - raw < CYCLE_DURATION_MS) {
+            return raw;
+          }
+        } catch {
+          // ignorar
+        }
+        const now = Date.now();
+        localStorage.setItem(CYCLE_RESET_KEY, String(now));
+        return now;
+      }
+
+      function formatCycleCountdown(remainingMs) {
+        const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function formatShortDuration(remainingMs) {
+        const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+        if (totalSec >= 60) {
+          const m = Math.floor(totalSec / 60);
+          const s = totalSec % 60;
+          return `${m}m ${String(s).padStart(2, "0")}s`;
+        }
+        return `${totalSec}s`;
+      }
+
+      function formatPts(val) {
+        return `${Math.max(0, Math.floor(Number(val) || 0)).toLocaleString("es-ES")} PTS`;
+      }
+
+      function formatCompactTierPts(pts) {
+        const num = Number(pts) || 0;
+        if (num >= TRILLION) {
+          const t = num / TRILLION;
+          return `${Number.isInteger(t) ? t : t.toFixed(2).replace(/\.?0+$/, "")}T PTS`;
+        }
+        return `${num.toLocaleString("es-ES")} PTS`;
+      }
+
+      function getCurrentSpinCost() {
+        if (points <= 0) return 0;
+        if (selectedBetOption === "max") {
+          return Math.max(1, Math.floor(points));
+        }
+        const fixed = Number(selectedBetOption) || 5;
+        return Math.min(Math.floor(points), Math.max(1, fixed));
+      }
+
+      function createFreshBots(count = 6) {
+        const used = new Set();
+        return Array.from({ length: count }, (_, idx) => {
+          const name = generateRandomBotName(used);
+          const startPts = 180 + Math.floor(Math.random() * 620);
+          const delta = Math.floor(Math.random() * 40) - 20;
+          return {
+            id: `player_${idx}`,
+            name,
+            points: Math.max(60, startPts + delta),
+            lastDelta: delta,
+            streak: 0
+          };
+        });
+      }
+
+      function loadLocalBots() {
+        try {
+          const raw = localStorage.getItem(LOCAL_BOTS_KEY);
+          if (!raw) {
+            const fresh = createFreshBots(6);
+            localStorage.setItem(LOCAL_BOTS_KEY, JSON.stringify(fresh));
+            return fresh;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map((b) => ({
+              ...b,
+              streak: Number.isFinite(Number(b.streak)) ? Number(b.streak) : 0
+            }));
+          }
+        } catch {
+          // ignorar
+        }
+        return createFreshBots(6);
+      }
+
+      function saveLocalBots() {
+        try {
+          localStorage.setItem(LOCAL_BOTS_KEY, JSON.stringify(simulatedPlayers));
+        } catch {
+          // ignorar
+        }
+      }
+
+      let simulatedPlayers = loadLocalBots();
+
+      const luckCounterBoxEl = document.getElementById("luckCounterBox");
+      const luckCounterTrackEl = document.getElementById("luckCounterTrack");
+      const activeLuckMultiplierBadgeEl = document.getElementById("activeLuckMultiplierBadge");
+      const cycleTimerBadgeEl = document.getElementById("cycleTimerBadge");
+      const allNumbersStripEl = document.getElementById("allNumbersStrip");
+      const eventsBottomBarEl = document.getElementById("eventsBottomBar");
+      const adminLiveAnnouncementEl = document.getElementById("adminLiveAnnouncement");
+      const adminLiveAnnouncementTextEl = document.getElementById("adminLiveAnnouncementText");
+
+      const redeemRateBadgeEl = document.getElementById("redeemRateBadge");
+      const redeemClaimedUsdEl = document.getElementById("redeemClaimedUsd");
+      const redeemTiersGridEl = document.getElementById("redeemTiersGrid");
+      const redeemSelectedLabelEl = document.getElementById("redeemSelectedLabel");
+      const redeemPreviewUsdEl = document.getElementById("redeemPreviewUsd");
+      const redeemSubmitBtnEl = document.getElementById("redeemSubmitBtn");
+      const redeemFeedbackEl = document.getElementById("redeemFeedback");
+      const redeemHistoryEl = document.getElementById("redeemHistory");
+
+      const invoiceModalEl = document.getElementById("invoiceModal");
+      const invoicePaperEl = document.getElementById("invoicePaper");
+      const copyInvoiceBtnEl = document.getElementById("copyInvoiceBtn");
+      const closeInvoiceBtnEl = document.getElementById("closeInvoiceBtn");
+
+      const pollCardEl = document.getElementById("pollCard");
+      const pollTimerEl = document.getElementById("pollTimer");
+      const pollQuestionEl = document.getElementById("pollQuestion");
+      const pollOptionsListEl = document.getElementById("pollOptionsList");
+      const pollBotFeedEl = document.getElementById("pollBotFeed");
+
+      const reelCols = Array.from(document.querySelectorAll("#reelsBoard .reel-col"));
+      const betSelectEl = document.getElementById("betSelect");
+      const costValEl = document.getElementById("costVal");
+      const winValEl = document.getElementById("winVal");
+      const pointsValEl = document.getElementById("pointsVal");
+      const bannerCalloutEl = document.getElementById("bannerCallout");
+      const statusToastEl = document.getElementById("statusToast");
+      const spinBtn = document.getElementById("spinBtn");
+      const autoBtn = document.getElementById("autoBtn");
+      const turboBtn = document.getElementById("turboBtn");
+      const soundBtn = document.getElementById("soundBtn");
+      const paytableBtn = document.getElementById("paytableBtn");
+
+      const chestPoolValEl = document.getElementById("chestPoolVal");
+      const chestIconEl = document.getElementById("chestIcon");
+      const activityTickerEl = document.getElementById("activityTicker");
+      const leaderboardListEl = document.getElementById("leaderboardList");
+      const luckBadgeEl = document.getElementById("luckBadge");
+
+      const jackpotBannerEl = document.getElementById("jackpotBanner");
+      const jackpotHeadingEl = document.getElementById("jackpotHeading");
+      const jackpotWinnerEl = document.getElementById("jackpotWinner");
+      const jackpotAmountEl = document.getElementById("jackpotAmount");
+      const jackpotGiftEl = document.getElementById("jackpotGift");
+
+      const winChoiceModal = document.getElementById("winChoiceModal");
+      const winChoiceAmountEl = document.getElementById("winChoiceAmount");
+      const collectWinBtn = document.getElementById("collectWinBtn");
+      const keepSpinningBtn = document.getElementById("keepSpinningBtn");
+
+      const paytableModal = document.getElementById("paytableModal");
+      const paytableContent = document.getElementById("paytableContent");
+      const closePaytableBtn = document.getElementById("closePaytableBtn");
+
+      function getSelectedRedeemTier() {
+        const found = activeRedeemTiers.find((t) => t.id === selectedRedeemTierId);
+        if (found) return found;
+        selectedRedeemTierId = activeRedeemTiers[0]?.id || "1t";
+        return activeRedeemTiers[0];
+      }
+
+      function openInvoiceModal(inv) {
+        if (!inv) return;
+        lastOpenedInvoice = inv;
+        const ptsText = `${Number(inv.pointsRedeemed || 0).toLocaleString("es-ES")} PTS`;
+        const usdText = `$${Number(inv.usdAmount || 0).toFixed(2)} USD`;
+        const prevBalText = `$${Number(inv.previousBalanceUsd ?? 0).toFixed(2)} USD`;
+        const newBalText = `$${Number(inv.newBalanceUsd ?? walletBalanceUsd).toFixed(2)} USD`;
+
+        invoicePaperEl.innerHTML = `
+          <div class="invoice-top">
+            <div class="invoice-brand">BANCOMÓVIL • COMPROBANTE DE CANJE</div>
+            <div class="invoice-sub">Factura N° ${inv.invoiceNumber || inv.id}</div>
+          </div>
+          <div class="invoice-row">
+            <span>Estado:</span>
+            <strong style="color:#059669;">✅ ACREDITADO EN WALLET</strong>
+          </div>
+          <div class="invoice-row">
+            <span>Fecha y Hora:</span>
+            <strong>${inv.dateStr || ""} ${inv.at || ""}</strong>
+          </div>
+          <div class="invoice-row">
+            <span>Titular / Correo:</span>
+            <strong>${inv.email || userEmail || googleUid}</strong>
+          </div>
+          <div class="invoice-row">
+            <span>Paquete Canjeado:</span>
+            <strong>${inv.tierLabel || "PAQUETE"}</strong>
+          </div>
+          <div class="invoice-row">
+            <span>Puntos Descontados:</span>
+            <strong style="color:#dc2626;">-${ptsText}</strong>
+          </div>
+          <div class="invoice-row">
+            <span>Saldo Anterior Wallet:</span>
+            <strong>${prevBalText}</strong>
+          </div>
+          <div class="invoice-row">
+            <span>Nuevo Saldo Wallet:</span>
+            <strong style="color:#059669;">${newBalText}</strong>
+          </div>
+          <div class="invoice-total-box">
+            <span>TOTAL ACREDITADO:</span>
+            <span>+${usdText}</span>
+          </div>
+        `;
+        invoiceModalEl.classList.add("open");
+      }
+
+      copyInvoiceBtnEl.addEventListener("click", async () => {
+        if (!lastOpenedInvoice) return;
+        const inv = lastOpenedInvoice;
+        const text = [
+          `🧾 FACTURA DE CANJE - BANCOMÓVIL`,
+          `N° Factura: ${inv.invoiceNumber || inv.id}`,
+          `Fecha: ${inv.dateStr || ""} ${inv.at || ""}`,
+          `Usuario: ${inv.email || userEmail || googleUid}`,
+          `Paquete: ${inv.tierLabel}`,
+          `Puntos descontados: -${Number(inv.pointsRedeemed || 0).toLocaleString("es-ES")} PTS`,
+          `Monto acreditado: +$${Number(inv.usdAmount || 0).toFixed(2)} USD`,
+          `Nuevo saldo wallet: $${Number(inv.newBalanceUsd ?? walletBalanceUsd).toFixed(2)} USD`
+        ].join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          copyInvoiceBtnEl.textContent = "✅ ¡Copiada!";
+          setTimeout(() => {
+            copyInvoiceBtnEl.textContent = "Copiar Factura";
+          }, 1800);
+        } catch {
+          // ignorar
+        }
+      });
+
+      closeInvoiceBtnEl.addEventListener("click", () => {
+        invoiceModalEl.classList.remove("open");
+      });
+
+      function renderRedeemUi() {
+        redeemClaimedUsdEl.textContent = `$${Number(walletBalanceUsd || 0).toFixed(2)} USD`;
+
+        const firstTier = activeRedeemTiers[0];
+        if (firstTier) {
+          redeemRateBadgeEl.textContent = `${formatCompactTierPts(firstTier.points)} = $${Number(firstTier.usd).toFixed(2)}`;
+        }
+
+        redeemTiersGridEl.innerHTML = activeRedeemTiers
+          .map((tier) => {
+            const isSelected = tier.id === selectedRedeemTierId;
+            const hasEnough = points >= tier.points;
+            return `
+              <button
+                type="button"
+                class="redeem-tier-btn ${isSelected ? "selected" : ""} ${hasEnough ? "" : "insufficient"}"
+                data-tier-id="${tier.id}"
+              >
+                <span class="tier-pts-label">${tier.label} (${formatCompactTierPts(tier.points)})</span>
+                <span class="tier-usd-label">$${Number(tier.usd).toFixed(2)} USD</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        const activeTier = getSelectedRedeemTier();
+        if (activeTier) {
+          redeemSelectedLabelEl.textContent = `${activeTier.label} (${Number(activeTier.points).toLocaleString("es-ES")} PTS)`;
+          redeemPreviewUsdEl.textContent = `$${Number(activeTier.usd).toFixed(2)} USD`;
+        }
+
+        const canRedeem =
+          isLoggedIn && !isSpinning && !winChoiceOpen && activeTier && points >= activeTier.points;
+        redeemSubmitBtnEl.disabled = !canRedeem;
+
+        if (!redeemHistory.length) {
+          redeemHistoryEl.innerHTML = `<div style="color:#94a3b8;">Sin movimientos de canje todavía.</div>`;
+        } else {
+          redeemHistoryEl.innerHTML = redeemHistory
+            .map(
+              (h, idx) => `
+              <div class="redeem-history-item" data-inv-idx="${idx}" title="Toca para ver la factura">
+                <div class="mov-left">
+                  <span class="mov-title">Canje ${h.tierLabel || "Paquete"}</span>
+                  <span class="mov-sub">${h.dateStr || ""} ${h.at || ""} • -${Number(h.pointsRedeemed || 0).toLocaleString("es-ES")} PTS</span>
+                </div>
+                <div class="mov-right">
+                  <strong style="color:#4ade80;">+$${Number(h.usdAmount || 0).toFixed(2)} USD</strong>
+                  <span class="mov-invoice-pill">🧾 Ver Factura</span>
+                </div>
+              </div>
+            `
+            )
+            .join("");
+        }
+      }
+
+      redeemTiersGridEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tier-id]");
+        if (!btn) return;
+        selectedRedeemTierId = btn.dataset.tierId;
+        redeemFeedbackEl.textContent = "";
+        renderRedeemUi();
+      });
+
+      redeemHistoryEl.addEventListener("click", (e) => {
+        const row = e.target.closest("[data-inv-idx]");
+        if (!row) return;
+        const item = redeemHistory[Number(row.dataset.invIdx)];
+        if (item) openInvoiceModal(item);
+      });
+
+      async function syncWalletAndRedeemData() {
+        if (!isLoggedIn || !googleUid) {
+          walletBalanceUsd = 0;
+          renderRedeemUi();
+          return;
+        }
+        try {
+          const walletSnap = await getDoc(getWalletDocRef());
+          if (walletSnap.exists()) {
+            const wData = walletSnap.data() || {};
+            if (typeof wData.balance === "number" && Number.isFinite(wData.balance)) {
+              walletBalanceUsd = Math.max(0, wData.balance);
+            }
+          }
+
+          const qRef = query(getRedeemHistoryCollectionRef(), orderBy("createdAt", "desc"), limit(15));
+          const histSnap = await getDocs(qRef);
+          if (!histSnap.empty) {
+            const remoteList = [];
+            histSnap.forEach((docSnap) => {
+              const d = docSnap.data() || {};
+              remoteList.push({
+                id: docSnap.id,
+                invoiceNumber: d.invoiceNumber || `FAC-${docSnap.id.slice(0, 8).toUpperCase()}`,
+                tierLabel: d.tierLabel || "PAQUETE",
+                pointsRedeemed: Number(d.pointsRedeemed) || 0,
+                usdAmount: Number(d.usdAmount) || 0,
+                previousBalanceUsd: Number(d.previousBalanceUsd) || 0,
+                newBalanceUsd: Number(d.newBalanceUsd) || walletBalanceUsd,
+                email: d.email || userEmail,
+                dateStr: d.dateStr || "",
+                at: d.at || ""
+              });
+            });
+            redeemHistory = remoteList;
+            saveRedeemHistory(redeemHistory);
+          }
+          renderRedeemUi();
+        } catch {
+          renderRedeemUi();
+        }
+      }
+
+      async function handleRedeemPoints() {
+        if (!isLoggedIn || !googleUid) {
+          redeemFeedbackEl.style.color = "#fca5a5";
+          redeemFeedbackEl.textContent = "Inicia sesión para canjear puntos en tu wallet.";
+          return;
+        }
+        if (isSpinning || winChoiceOpen) return;
+
+        const tier = getSelectedRedeemTier();
+        if (!tier) return;
+        if (points < tier.points) {
+          redeemFeedbackEl.style.color = "#fca5a5";
+          redeemFeedbackEl.textContent = `Necesitas ${Number(tier.points).toLocaleString("es-ES")} PTS (${tier.label}) para este canje.`;
+          return;
+        }
+
+        redeemSubmitBtnEl.disabled = true;
+        const nowObj = new Date();
+        const dateStr = nowObj.toLocaleDateString("es-EC");
+        const atLabel = nowObj.toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+        const redeemId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const invoiceNumber = `FAC-${nowObj.getFullYear()}${String(nowObj.getMonth() + 1).padStart(2, "0")}${String(nowObj.getDate()).padStart(2, "0")}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+        const nextPts = points - tier.points;
+        savePointsLocally(nextPts);
+        playerNetDelta -= tier.points;
+        saveNetDelta(playerNetDelta);
+
+        let prevBalanceSnap = walletBalanceUsd;
+        let updatedBalanceSnap = Number((walletBalanceUsd + tier.usd).toFixed(2));
+        let cloudSaved = false;
+
+        try {
+          const walletRef = getWalletDocRef();
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(walletRef);
+            const prevUsd =
+              snap.exists() && typeof snap.data()?.balance === "number"
+                ? Math.max(0, snap.data().balance)
+                : 0;
+            prevBalanceSnap = prevUsd;
+            const updatedUsd = Number((prevUsd + tier.usd).toFixed(2));
+            updatedBalanceSnap = updatedUsd;
+
+            tx.set(
+              walletRef,
+              {
+                uid: googleUid,
+                point: nextPts,
+                balance: updatedUsd,
+                lastMovement: `Canje ${tier.label} (+$${Number(tier.usd).toFixed(2)} USD)`,
+                updatedAt: Date.now()
+              },
+              { merge: true }
+            );
+            walletBalanceUsd = updatedUsd;
+            lastSyncedFirestorePoints = nextPts;
+          });
+
+          const movementPayload = {
+            id: redeemId,
+            invoiceNumber,
+            uid: googleUid,
+            email: userEmail || "",
+            type: "CANJE_PUNTOS",
+            concept: `Canje Juego 2 (${tier.label})`,
+            tierId: tier.id,
+            tierLabel: tier.label,
+            pointsRedeemed: tier.points,
+            usdAmount: tier.usd,
+            amount: tier.usd,
+            previousBalanceUsd: prevBalanceSnap,
+            newBalanceUsd: updatedBalanceSnap,
+            dateStr,
+            at: atLabel,
+            createdAt: Date.now()
+          };
+
+          await Promise.all([
+            setDoc(doc(getRedeemHistoryCollectionRef(), redeemId), movementPayload),
+            setDoc(doc(getMovementsCollectionRef(), redeemId), movementPayload),
+            setDoc(doc(getTransactionsCollectionRef(), redeemId), movementPayload)
+          ]);
+
+          redeemHistory.unshift(movementPayload);
+          saveRedeemHistory(redeemHistory);
+          cloudSaved = true;
+          openInvoiceModal(movementPayload);
+        } catch {
+          cloudSaved = false;
+        }
+
+        redeemFeedbackEl.style.color = cloudSaved ? "#4ade80" : "#fca5a5";
+        redeemFeedbackEl.textContent = cloudSaved
+          ? `✅ Canjeado ${tier.label} por $${Number(tier.usd).toFixed(2)} USD • Factura ${invoiceNumber} generada.`
+          : `⚠️ Error al guardar el movimiento en Firestore (bancomovil-421ff).`;
+        if (cloudSaved) {
+          statusToastEl.textContent = `🧾 Canje exitoso: ${tier.label} = +$${Number(tier.usd).toFixed(2)} USD (${invoiceNumber})`;
+          sfxBigWin();
+        }
+        renderRedeemUi();
+      }
+
+      redeemSubmitBtnEl.addEventListener("click", handleRedeemPoints);
+
+      function isPollActive(pollObj, now = Date.now()) {
+        if (!pollObj || typeof pollObj !== "object") return false;
+        if (!pollObj.question || !Array.isArray(pollObj.options) || pollObj.options.length < 2) return false;
+        return Number(pollObj.endsAt) > now;
+      }
+
+      function renderPollUi() {
+        const now = Date.now();
+        if (!isPollActive(activePoll, now)) {
+          pollCardEl.classList.remove("active");
+          return;
+        }
+
+        pollCardEl.classList.add("active");
+        const remMs = Math.max(0, Number(activePoll.endsAt) - now);
+        pollTimerEl.textContent = formatShortDuration(remMs);
+        pollQuestionEl.textContent = activePoll.question;
+
+        const counts = Array.isArray(activePoll.votes)
+          ? activePoll.options.map((_, idx) => Number(activePoll.votes[idx]) || 0)
+          : activePoll.options.map(() => 0);
+
+        const totalVotes = counts.reduce((acc, n) => acc + n, 0);
+        const alreadyVoted = userVotedOptionIdx !== null;
+
+        pollOptionsListEl.innerHTML = activePoll.options
+          .map((optLabel, idx) => {
+            const vCount = counts[idx];
+            const pct = totalVotes > 0 ? Math.round((vCount / totalVotes) * 100) : 0;
+            const isVoted = userVotedOptionIdx === idx;
+            return `
+              <button type="button" class="poll-option-btn ${isVoted ? "voted" : ""}" data-poll-opt="${idx}" ${alreadyVoted ? "disabled" : ""}>
+                <span class="poll-option-bar" style="width:${pct}%"></span>
+                <span class="poll-option-content">
+                  <span>${isVoted ? "🔒 " : "🗳️ "}${optLabel}</span>
+                  <span>${vCount} (${pct}%)</span>
+                </span>
+              </button>
+            `;
+          })
+          .join("");
+
+        const startedAt = Number(activePoll.startedAt) || (Number(activePoll.endsAt) - 60000);
+        const waitLeftSec = Math.max(0, Math.ceil((startedAt + BOT_VOTE_DELAY_MS - now) / 1000));
+
+        if (!activePoll.botsVotedDone && waitLeftSec > 0) {
+          const targetBots = Math.max(1, Math.min(500, Number(activePoll.botTargetCount) || 300));
+          pollBotFeedEl.textContent = `⏳ ${targetBots} bots votarán en ${waitLeftSec}s (1 voto por bot)...`;
+        } else {
+          pollBotFeedEl.textContent = activePoll.lastVoterText || "🤖 Los bots ya emitieron su único voto.";
+        }
+      }
+
+      async function castPlayerVote(optIdx) {
+        if (!isPollActive(activePoll)) return;
+        if (userVotedOptionIdx !== null) return;
+
+        const safeIdx = Math.max(0, Math.min(activePoll.options.length - 1, Number(optIdx)));
+        userVotedOptionIdx = safeIdx;
+
+        const nextVotes = activePoll.options.map((_, i) => Number(activePoll.votes?.[i]) || 0);
+        nextVotes[safeIdx] += 1;
+
+        const playerName = getActiveRealPlayerName();
+        activePoll = {
+          ...activePoll,
+          votes: nextVotes,
+          botsVotedCount: botsVotedSoFar,
+          lastVoterText: `🔒 ${playerName} emitió su voto único por "${activePoll.options[safeIdx]}"`
+        };
+
+        try {
+          localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(activePoll));
+        } catch {
+          // ignorar
+        }
+
+        renderPollUi();
+
+        try {
+          await updateDoc(liveChestDocRef, {
+            poll: activePoll,
+            updatedAt: Date.now()
+          });
+        } catch {
+          // respaldo local
+        }
+      }
+
+      async function runBotVoteTick() {
+        const now = Date.now();
+        if (!isPollActive(activePoll, now)) return;
+        if (activePoll.botsVotedDone || botsVotedSoFar > 0) return;
+
+        const startedAt = Number(activePoll.startedAt) || (Number(activePoll.endsAt) - 60000);
+        if (now - startedAt < BOT_VOTE_DELAY_MS) return;
+
+        const targetBots = Math.max(1, Math.min(500, Number(activePoll.botTargetCount) || 300));
+        const nextVotes = activePoll.options.map((_, i) => Number(activePoll.votes?.[i]) || 0);
+
+        for (let i = 0; i < targetBots; i++) {
+          const chosenIdx = Math.floor(Math.random() * activePoll.options.length);
+          nextVotes[chosenIdx] += 1;
+          generateRandomBotName(usedPollBotNames);
+        }
+
+        botsVotedSoFar = targetBots;
+        const totalVotes = nextVotes.reduce((a, b) => a + b, 0);
+
+        activePoll = {
+          ...activePoll,
+          votes: nextVotes,
+          botsVotedCount: botsVotedSoFar,
+          botsVotedDone: true,
+          lastVoterText: `🤖 ${targetBots} bots votaron (1 voto c/u) tras 5s • Total: ${totalVotes} votos`
+        };
+
+        try {
+          localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(activePoll));
+        } catch {
+          // ignorar
+        }
+
+        renderPollUi();
+
+        try {
+          await updateDoc(liveChestDocRef, {
+            poll: activePoll,
+            updatedAt: Date.now()
+          });
+        } catch {
+          // respaldo local
+        }
+      }
+
+      pollOptionsListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-poll-opt]");
+        if (!btn || btn.disabled) return;
+        castPlayerVote(Number(btn.dataset.pollOpt));
+      });
+
+      function showAdminAnnouncementFor10Seconds(message, noticeId = "") {
+        const cleanMsg = String(message || "").trim();
+        if (!cleanMsg) return;
+        if (noticeId) {
+          if (noticeId === lastAdminNoticeId) return;
+          lastAdminNoticeId = noticeId;
+        }
+        adminLiveAnnouncementTextEl.textContent = cleanMsg;
+        adminLiveAnnouncementEl.classList.add("show");
+
+        if (adminNoticeHideTimer) {
+          clearTimeout(adminNoticeHideTimer);
+        }
+        adminNoticeHideTimer = setTimeout(() => {
+          adminLiveAnnouncementEl.classList.remove("show");
+          adminLiveAnnouncementTextEl.textContent = "";
+        }, 10000);
+      }
+
+      const BGM_MELODY = [
+        261.63, 329.63, 392.00, 523.25,
+        392.00, 329.63, 293.66, 392.00,
+        246.94, 293.66, 392.00, 493.88,
+        392.00, 293.66, 261.63, 329.63
+      ];
+
+      const BGM_BASS = [
+        130.81, 0, 196.00, 0,
+        146.83, 0, 196.00, 0,
+        123.47, 0, 196.00, 0,
+        130.81, 0, 164.81, 0
+      ];
+
+      function ensureAudioContext() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, durationSec, type = "sine", volume = 0.08, delaySec = 0) {
+        const ctx = ensureAudioContext();
+        if (!ctx || freq <= 0) return;
+        const start = ctx.currentTime + delaySec;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + durationSec);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + durationSec + 0.02);
+      }
+
+      function startBackgroundMusic() {
+        if (!soundEnabled) return;
+        ensureAudioContext();
+        if (bgmTimer) return;
+
+        bgmTimer = setInterval(() => {
+          if (!soundEnabled) return;
+          const noteFreq = BGM_MELODY[bgmStep % BGM_MELODY.length];
+          const bassFreq = BGM_BASS[bgmStep % BGM_BASS.length];
+          bgmStep += 1;
+
+          playTone(noteFreq, 0.22, "triangle", 0.028, 0);
+          if (bassFreq > 0) {
+            playTone(bassFreq, 0.28, "sine", 0.032, 0);
+          }
+        }, 290);
+      }
+
+      function stopBackgroundMusic() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function sfxSpinStart() {
+        startBackgroundMusic();
+        playTone(320, 0.09, "triangle", 0.09, 0);
+        playTone(460, 0.11, "triangle", 0.09, 0.06);
+      }
+
+      function sfxReelStop(reelIdx) {
+        playTone(240 + reelIdx * 45, 0.08, "square", 0.05, 0);
+      }
+
+      function sfxMultiplierUp(mult) {
+        playTone(390 + Math.min(400, mult * 5), 0.14, "sine", 0.08, 0);
+        playTone(580 + Math.min(500, mult * 6), 0.16, "sine", 0.08, 0.08);
+      }
+
+      function sfxBombExplosion() {
+        playTone(135, 0.24, "sawtooth", 0.13, 0);
+        playTone(75, 0.32, "square", 0.11, 0.06);
+      }
+
+      function sfxSnowballHit() {
+        playTone(880, 0.14, "sine", 0.09, 0);
+        playTone(1174.66, 0.18, "triangle", 0.09, 0.07);
+      }
+
+      function sfxBigWin() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+          playTone(n, 0.22, "triangle", 0.11, idx * 0.09);
+        });
+      }
+
+      function sfxPartyChestCelebration() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0].forEach((n, idx) => {
+          playTone(n, 0.28, "sawtooth", 0.085, idx * 0.075);
+          playTone(n * 0.5, 0.32, "triangle", 0.1, idx * 0.075);
+        });
+      }
+
+      function spawnConfettiBurst(count = 52) {
+        const colors = ["#fde047", "#4ade80", "#38bdf8", "#f472b6", "#fb923c", "#a78bfa"];
+        jackpotBannerEl.querySelectorAll(".confetti-piece").forEach((el) => el.remove());
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.width = `${8 + Math.random() * 8}px`;
+          piece.style.height = `${12 + Math.random() * 10}px`;
+          piece.style.animationDuration = `${1.3 + Math.random() * 1.5}s`;
+          piece.style.animationDelay = `${Math.random() * 0.45}s`;
+          jackpotBannerEl.appendChild(piece);
+        }
+      }
+
+      function buildSnowfallParticles() {
+        const chars = ["❄️", "❅", "✦"];
+        snowfallLayerEl.innerHTML = Array.from({ length: 34 }, (_, idx) => {
+          const left = (idx * 3.1 + Math.random() * 2) % 100;
+          const dur = 4.5 + Math.random() * 5.5;
+          const delay = Math.random() * 4;
+          const size = 0.85 + Math.random() * 0.75;
+          const glyph = chars[idx % chars.length];
+          return `<span class="snowflake-flake" style="left:${left}%;animation-duration:${dur}s;animation-delay:-${delay}s;font-size:${size}rem;">${glyph}</span>`;
+        }).join("");
+      }
+
+      function syncChristmasVisualTheme() {
+        const active = isChristmasEventActive();
+        document.body.classList.toggle("event-christmas-theme", active);
+        if (active && !snowfallLayerEl.children.length) {
+          buildSnowfallParticles();
+        }
+      }
+
+      function renderBottomEventsBar() {
+        const now = Date.now();
+        const pills = [];
+
+        if (isLuckEventActive(now)) {
+          const rem = formatShortDuration(eventState.luckUntil - now);
+          pills.push(`<span class="event-pill ev-luck">🍀 Luck x${eventState.luckMult} • ${rem}</span>`);
+        }
+        if (isCrazyHourActive(now)) {
+          const rem = formatShortDuration(eventState.crazyUntil - now);
+          pills.push(`<span class="event-pill ev-crazy">🤪 Crazy Hour • ${rem}</span>`);
+        }
+        if (isDangerEventActive(now)) {
+          const rem = formatShortDuration(eventState.dangerUntil - now);
+          pills.push(`<span class="event-pill ev-danger">💣 Danger • ${rem}</span>`);
+        }
+        if (isChristmasEventActive(now)) {
+          const rem = formatShortDuration(eventState.christmasUntil - now);
+          pills.push(`<span class="event-pill ev-christmas">🎄❄️ Christmas (x5) • ${rem}</span>`);
+        }
+
+        if (pills.length === 0) {
+          eventsBottomBarEl.innerHTML = `<span class="events-empty-note">Eventos: 🍀 Luck • 🤪 Crazy Hour • 💣 Danger • 🎄❄️ Christmas (x5) — Actívalos en admin</span>`;
+        } else {
+          eventsBottomBarEl.innerHTML = pills.join("");
+        }
+
+        syncChristmasVisualTheme();
+      }
+
+      function triggerPartyAnimation(
+        amount,
+        winnerLabel,
+        titleText = "¡COFRE GANADO!",
+        giftText = `🎁 ¡Anuncio de premio: +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS para todos!`
+      ) {
+        sfxPartyChestCelebration();
+        slotAppEl.classList.add("jackpot-active");
+        jackpotHeadingEl.textContent = titleText;
+        jackpotWinnerEl.textContent = winnerLabel;
+        jackpotAmountEl.textContent = `+${amount.toLocaleString("es-ES")} PTS`;
+        jackpotGiftEl.textContent = giftText;
+        jackpotGiftEl.style.display = giftText ? "inline-block" : "none";
+        spawnConfettiBurst(54);
+        jackpotBannerEl.classList.add("show");
+
+        if (jackpotTimer) clearTimeout(jackpotTimer);
+        jackpotTimer = setTimeout(() => {
+          jackpotBannerEl.classList.remove("show");
+          slotAppEl.classList.remove("jackpot-active");
+        }, 2800);
+      }
+
+      function pulseChest() {
+        chestIconEl.classList.remove("chest-pop");
+        void chestIconEl.offsetWidth;
+        chestIconEl.classList.add("chest-pop");
+      }
+
+      function setChestPoolUi(nextPool) {
+        chestPool = Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(Number(nextPool) || 0)));
+        localStorage.setItem(CHEST_STORAGE_KEY, String(chestPool));
+        chestPoolValEl.textContent = formatPts(chestPool);
+        pulseChest();
+      }
+
+      function loadInitialChestPool() {
+        const raw = localStorage.getItem(CHEST_STORAGE_KEY);
+        const parsed = raw === null ? DEFAULT_CHEST_POOL : Number(raw);
+        setChestPoolUi(Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_CHEST_POOL);
+
+        try {
+          const localPollRaw = localStorage.getItem(LOCAL_POLL_KEY);
+          if (localPollRaw) {
+            const parsedPoll = JSON.parse(localPollRaw);
+            if (isPollActive(parsedPoll)) {
+              activePoll = parsedPoll;
+              botsVotedSoFar = Number(parsedPoll.botsVotedCount) || 0;
+              renderPollUi();
+            }
+          }
+        } catch {
+          // ignorar
+        }
+      }
+
+      function savePointsLocally(nextPts) {
+        const clamped = Math.max(0, Math.floor(nextPts));
+        points = clamped;
+        localStorage.setItem(LOCAL_POINTS_KEY, String(clamped));
+        setExplicitZeroBalance(clamped === 0);
+        syncMetersUi();
+      }
+
+      async function syncPointsToFirestoreIfNeeded(force = false) {
+        if (!isLoggedIn || !googleUid) return;
+        const clamped = Math.max(0, Math.floor(points));
+        const now = Date.now();
+        if (!force) {
+          if (lastSyncedFirestorePoints === clamped) return;
+          if (now - lastFirestoreSyncAt < 1500) return;
+        }
+        lastFirestoreSyncAt = now;
+        try {
+          await setDoc(
+            getWalletDocRef(),
+            {
+              uid: googleUid,
+              point: clamped,
+              updatedAt: Date.now()
+            },
+            { merge: true }
+          );
+          lastSyncedFirestorePoints = clamped;
+        } catch {
+          // respaldo local
+        }
+      }
+
+      function grantAnnouncementGiftToPlayer(winnerName) {
+        savePointsLocally(points + CHEST_ANNOUNCEMENT_GIFT_PTS);
+        playerNetDelta += CHEST_ANNOUNCEMENT_GIFT_PTS;
+        saveNetDelta(playerNetDelta);
+        statusToastEl.textContent = `🎁 ¡Felicidades a ${winnerName}! Recibiste +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS por el anuncio.`;
+        syncPointsToFirestoreIfNeeded(true);
+      }
+
+      async function addPointsToChestOnline(spentPts, actorName = "Jugador") {
+        const add = Math.max(0, Math.floor(spentPts));
+        if (add <= 0) return;
+
+        setChestPoolUi(chestPool + add);
+
+        try {
+          const updatedPool = await runTransaction(db, async (tx) => {
+            const snap = await tx.get(liveChestDocRef);
+            const currentOnline =
+              snap.exists() && typeof snap.data()?.pool === "number" && Number.isFinite(snap.data().pool)
+                ? Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(snap.data().pool)))
+                : chestPool;
+
+            const nextVal = Math.min(MAX_CHEST_POOL, currentOnline + add);
+            tx.set(
+              liveChestDocRef,
+              {
+                pool: nextVal,
+                lastActor: actorName,
+                lastAdd: add,
+                updatedAt: Date.now()
+              },
+              { merge: true }
+            );
+            return nextVal;
+          });
+
+          chestOnlineReady = true;
+          setChestPoolUi(updatedPool);
+        } catch (err) {
+          chestOnlineReady = false;
+          const code = String(err?.code || "");
+          activityTickerEl.textContent = code.includes("permission")
+            ? `⚠️ Cofre sin permiso en nube (${formatPts(chestPool)}) — revisa reglas Firestore`
+            : `🟡 Guardado local (${formatPts(chestPool)}) — reconectando en línea...`;
+        }
+      }
+
+      async function claimChestPoolOnline(winnerName) {
+        try {
+          const claimedPrize = await runTransaction(db, async (tx) => {
+            const snap = await tx.get(liveChestDocRef);
+            const currentOnline =
+              snap.exists() && typeof snap.data()?.pool === "number" && Number.isFinite(snap.data().pool)
+                ? Math.min(MAX_CHEST_POOL, Math.max(5, Math.floor(snap.data().pool)))
+                : Math.max(5, chestPool);
+
+            const eventId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            localStorage.setItem(LAST_CELEBRATION_KEY, eventId);
+
+            tx.set(
+              liveChestDocRef,
+              {
+                pool: 5,
+                lastWinnerName: winnerName,
+                lastWinAmount: currentOnline,
+                giftPts: CHEST_ANNOUNCEMENT_GIFT_PTS,
+                eventId,
+                updatedAt: Date.now()
+              },
+              { merge: true }
+            );
+
+            return currentOnline;
+          });
+
+          chestOnlineReady = true;
+          setChestPoolUi(5);
+          return claimedPrize;
+        } catch {
+          const fallbackPrize = Math.max(5, chestPool);
+          setChestPoolUi(5);
+          return fallbackPrize;
+        }
+      }
+
+      function buildAll100Ui() {
+        luckCounterTrackEl.innerHTML = MULTIPLIERS.map(
+          (n) => `<div class="luck-counter-row" data-luck-num="${n}">🍀 SUERTE x${n}</div>`
+        ).join("");
+
+        allNumbersStripEl.innerHTML = MULTIPLIERS.map(
+          (n) => `<div class="num-chip" data-chip-num="${n}">x${n}</div>`
+        ).join("");
+      }
+
+      function positionLuckReelToNumber(num, instant = false) {
+        const safeNum = Math.min(100, Math.max(1, Math.floor(Number(num) || 1)));
+        const rowEl = luckCounterTrackEl.querySelector(`.luck-counter-row[data-luck-num="${safeNum}"]`);
+        const rowHeight = rowEl?.offsetHeight || 27;
+        const boxHeight = luckCounterBoxEl.clientHeight || 54;
+        const offsetY = boxHeight / 2 - rowHeight / 2 - (safeNum - 1) * rowHeight;
+
+        luckCounterTrackEl.style.transition = instant
+          ? "none"
+          : "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
+        luckCounterTrackEl.style.transform = `translateY(${offsetY}px)`;
+
+        luckCounterTrackEl.querySelectorAll(".luck-counter-row.is-selected").forEach((el) => {
+          el.classList.remove("is-selected");
+        });
+        if (rowEl) rowEl.classList.add("is-selected");
+      }
+
+      function syncAll100StripHighlight(activeNum) {
+        const safeNum = Math.min(100, Math.max(1, Math.floor(Number(activeNum) || 1)));
+        allNumbersStripEl.querySelectorAll(".num-chip.active").forEach((el) => {
+          el.classList.remove("active");
+        });
+        const chip = allNumbersStripEl.querySelector(`.num-chip[data-chip-num="${safeNum}"]`);
+        if (chip) {
+          chip.classList.add("active");
+          chip.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      }
+
+      function runRandomDrawAnimation(forcedTarget = null, nowMs = Date.now()) {
+        if (isDrawingRandomMultiplier) return;
+        isDrawingRandomMultiplier = true;
+        luckCounterBoxEl.classList.add("drawing-now");
+
+        const targetMult =
+          typeof forcedTarget === "number" && forcedTarget >= 1 && forcedTarget <= 100
+            ? Math.floor(forcedTarget)
+            : pickRandom1To100();
+
+        let stepCount = 0;
+        const totalSteps = 26;
+        const drawInterval = setInterval(() => {
+          stepCount += 1;
+          const randomPreview = 1 + Math.floor(Math.random() * 100);
+          positionLuckReelToNumber(randomPreview, false);
+          syncAll100StripHighlight(randomPreview);
+          activeLuckMultiplierBadgeEl.textContent = `🍀 SORTEANDO: x${randomPreview}`;
+
+          if (stepCount >= totalSteps) {
+            clearInterval(drawInterval);
+            isDrawingRandomMultiplier = false;
+            luckCounterBoxEl.classList.remove("drawing-now");
+            drawnLuckMultiplier = targetMult;
+            reelScanValue = targetMult;
+            cycleStartMs = nowMs;
+            localStorage.setItem(CYCLE_RESET_KEY, String(cycleStartMs));
+            localStorage.setItem(CYCLE_MULT_KEY, String(drawnLuckMultiplier));
+
+            positionLuckReelToNumber(drawnLuckMultiplier, false);
+            syncAll100StripHighlight(drawnLuckMultiplier);
+            sfxMultiplierUp(drawnLuckMultiplier);
+            statusToastEl.textContent = `🎲 ¡Sorteo terminado! Salió suerte x${drawnLuckMultiplier} (del x1 al x100).`;
+            syncMetersUi();
+          }
+        }, 70);
+      }
+
+      function animateLuckVerticalBounceStep() {
+        if (isDrawingRandomMultiplier) return;
+        const minBound = Math.max(1, drawnLuckMultiplier - 12);
+        const maxBound = Math.min(100, drawnLuckMultiplier + 12);
+        reelScanValue += reelScanDir;
+        if (reelScanValue >= maxBound) {
+          reelScanValue = maxBound;
+          reelScanDir = -1;
+        } else if (reelScanValue <= minBound) {
+          reelScanValue = minBound;
+          reelScanDir = 1;
+        }
+        positionLuckReelToNumber(reelScanValue, false);
+      }
+
+      function renderStaticGridWithEffects() {
+        for (let c = 0; c < COLS; c++) {
+          const colEl = reelCols[c];
+          if (colEl.classList.contains("spinning")) continue;
+          const strip = colEl.querySelector(".reel-strip");
+          strip.style.transition = "none";
+          strip.style.transform = "translateY(0px)";
+          strip.innerHTML = currentGrid[c]
+            .map((sym, r) => {
+              const eff = cellEffects[c]?.[r];
+              let badge = "";
+              if (eff === "bomb") {
+                badge = `<span class="cell-overlay-tag bomb-tag">💣</span>`;
+              } else if (eff === "snowball") {
+                badge = `<span class="cell-overlay-tag snowball-tag">❄️ x5</span>`;
+              } else if (eff === "crazy") {
+                badge = `<span class="cell-overlay-tag crazy-tag">🤪</span>`;
+              }
+              return `<div class="symbol-cell" data-col="${c}" data-row="${r}">${sym.svg}${badge}</div>`;
+            })
+            .join("");
+        }
+      }
+
+      function prepareGridEventsForSpin(grid) {
+        const nextEffects = Array.from({ length: COLS }, () => [null, null, null]);
+        const now = Date.now();
+        let mutatedCrazy = false;
+
+        if (isCrazyHourActive(now)) {
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              if (grid[c][r].isFruit && Math.random() < 0.42) {
+                const altFruit = FRUIT_SYMBOLS[Math.floor(Math.random() * FRUIT_SYMBOLS.length)];
+                grid[c][r] = altFruit;
+                nextEffects[c][r] = "crazy";
+                mutatedCrazy = true;
+              }
+            }
+          }
+        }
+
+        if (isChristmasEventActive(now)) {
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              if (grid[c][r].isFruit && Math.random() < 0.25) {
+                nextEffects[c][r] = "snowball";
+              }
+            }
+          }
+        }
+
+        if (isDangerEventActive(now)) {
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              if (grid[c][r].isFruit && !nextEffects[c][r] && Math.random() < 0.2) {
+                nextEffects[c][r] = "bomb";
+              }
+            }
+          }
+        }
+
+        return { nextEffects, mutatedCrazy };
+      }
+
+      async function triggerBombPenalty(bombCount) {
+        const perBomb = getBombPenalty();
+        const totalPenalty = Math.max(0, Math.floor(bombCount)) * perBomb;
+        const loss = Math.min(points, totalPenalty);
+        if (loss <= 0) return 0;
+        sfxBombExplosion();
+        slotAppEl.classList.add("danger-shake");
+        setTimeout(() => slotAppEl.classList.remove("danger-shake"), 850);
+        savePointsLocally(points - loss);
+        playerNetDelta -= loss;
+        saveNetDelta(playerNetDelta);
+        await syncPointsToFirestoreIfNeeded(true);
+        return loss;
+      }
+
+      onSnapshot(
+        liveChestDocRef,
+        (snap) => {
+          chestOnlineReady = true;
+          if (!snap.exists()) {
+            activityTickerEl.textContent = `🟢 Cofre en línea listo (${formatPts(chestPool)})`;
+            return;
+          }
+          const data = snap.data() || {};
+          if (typeof data.pool === "number" && Number.isFinite(data.pool)) {
+            setChestPoolUi(data.pool);
+          }
+
+          if (Array.isArray(data.redeemTiers)) {
+            const prevCount = activeRedeemTiers.length;
+            activeRedeemTiers = sanitizeRedeemTiers(data.redeemTiers);
+            if (!activeRedeemTiers.some((t) => t.id === selectedRedeemTierId)) {
+              selectedRedeemTierId = activeRedeemTiers[0]?.id || "1t";
+            }
+            renderRedeemUi();
+            if (prevCount > 0 && data.redeemTiers.length > 0) {
+              statusToastEl.textContent = "💵 Canjes (puntos y precios) actualizados desde el panel admin.";
+            }
+          }
+
+          if (data.adminForceLuck === true) {
+            tempLuckyBoost = true;
+            syncMetersUi();
+          } else if (data.adminForceLuck === false) {
+            tempLuckyBoost = false;
+            syncMetersUi();
+          }
+
+          const notice = data.adminNotice;
+          if (notice && typeof notice === "object" && notice.text) {
+            const noticeId = String(notice.id || notice.createdAt || "");
+            const ageMs = Date.now() - Number(notice.createdAt || 0);
+            if (ageMs >= 0 && ageMs < 10000) {
+              showAdminAnnouncementFor10Seconds(notice.text, noticeId);
+            }
+          }
+
+          if (data.poll && typeof data.poll === "object") {
+            const pId = String(data.poll.id || "");
+            if (pId && pId !== lastPollIdTracked) {
+              lastPollIdTracked = pId;
+              userVotedOptionIdx = null;
+              botsVotedSoFar = Number(data.poll.botsVotedCount) || 0;
+              usedPollBotNames.clear();
+            }
+            activePoll = data.poll;
+            try {
+              localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(activePoll));
+            } catch {
+              // ignorar
+            }
+            renderPollUi();
+          }
+
+          const ev = data.events || {};
+          const syncedBombPenalty =
+            typeof ev.bombPenalty === "number" && Number.isFinite(ev.bombPenalty) && ev.bombPenalty >= MIN_BOMB_PENALTY
+              ? saveBombPenaltyLocally(ev.bombPenalty)
+              : loadSavedBombPenalty();
+
+          const syncedBombMin = Math.max(
+            MIN_BOMB_PENALTY,
+            Math.floor(Number(ev.bombMin) || syncedBombPenalty)
+          );
+          const syncedBombMax = Math.max(
+            syncedBombMin,
+            Math.floor(Number(ev.bombMax) || syncedBombMin)
+          );
+
+          eventState = {
+            luckUntil: Number(ev.luckUntil) || 0,
+            luckMult: Math.min(100, Math.max(1, Number(ev.luckMult) || 1)),
+            crazyUntil: Number(ev.crazyUntil) || 0,
+            dangerUntil: Number(ev.dangerUntil) || 0,
+            christmasUntil: Number(ev.christmasUntil) || 0,
+            bombPenalty: syncedBombPenalty,
+            bombMin: syncedBombMin,
+            bombMax: syncedBombMax,
+            bombRandomRange: Boolean(ev.bombRandomRange)
+          };
+          renderStaticGridWithEffects();
+          renderBottomEventsBar();
+
+          if (typeof data.adminCycleResetAt === "number" && Number.isFinite(data.adminCycleResetAt)) {
+            if (data.adminCycleResetAt > cycleStartMs) {
+              const adminChosen =
+                typeof data.adminDrawnMultiplier === "number" &&
+                data.adminDrawnMultiplier >= 1 &&
+                data.adminDrawnMultiplier <= 100
+                  ? Math.floor(data.adminDrawnMultiplier)
+                  : null;
+              runRandomDrawAnimation(adminChosen, data.adminCycleResetAt);
+            }
+          }
+
+          const eventId = String(data.eventId || "");
+          const seenEvent = localStorage.getItem(LAST_CELEBRATION_KEY) || "";
+          if (eventId && eventId !== seenEvent) {
+            localStorage.setItem(LAST_CELEBRATION_KEY, eventId);
+            const winner = String(data.lastWinnerName || "Jugador");
+            const prize = Math.max(0, Math.floor(Number(data.lastWinAmount) || 0));
+            const gift = Math.max(0, Math.floor(Number(data.giftPts) || CHEST_ANNOUNCEMENT_GIFT_PTS));
+
+            activityTickerEl.textContent = `🎉 ¡${winner} ganó el COFRE (+${prize.toLocaleString("es-ES")} PTS)! +${gift} PTS a todos`;
+            triggerPartyAnimation(
+              prize,
+              `¡Felicidades a ${winner}!`,
+              "¡COFRE GANADO!",
+              `🎁 ¡Anuncio de premio: +${gift} PTS para todos!`
+            );
+            grantAnnouncementGiftToPlayer(winner);
+          } else {
+            activityTickerEl.textContent = `🟢 Cofre guardado en línea: ${formatPts(chestPool)} • +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS al ganar`;
+          }
+        },
+        (err) => {
+          chestOnlineReady = false;
+          const code = String(err?.code || "");
+          activityTickerEl.textContent = code.includes("permission")
+            ? `⚠️ Cofre en línea bloqueado por reglas Firestore (${formatPts(chestPool)})`
+            : `🟡 Cofre en modo respaldo (${formatPts(chestPool)})`;
+        }
+      );
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === LOCAL_POLL_KEY && e.newValue) {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            const pId = String(parsed?.id || "");
+            if (pId && pId !== lastPollIdTracked) {
+              lastPollIdTracked = pId;
+              userVotedOptionIdx = null;
+              botsVotedSoFar = Number(parsed?.botsVotedCount) || 0;
+              usedPollBotNames.clear();
+            }
+            activePoll = parsed;
+            renderPollUi();
+          } catch {
+            // ignorar
+          }
+        } else if (e.key === BOMB_PENALTY_STORAGE_KEY && e.newValue !== null) {
+          eventState.bombPenalty = normalizeBombPenalty(e.newValue);
+          renderStaticGridWithEffects();
+          renderBottomEventsBar();
+        } else if (e.key === LOCAL_POINTS_KEY && e.newValue !== null && !isSpinning && !winChoiceOpen) {
+          const nextLocal = Math.max(0, Math.floor(Number(e.newValue) || 0));
+          points = resolveInitialPoints({
+            parentPts: readParentPoints(),
+            firestorePts: lastSyncedFirestorePoints,
+            localPts: nextLocal
+          });
+          syncMetersUi();
+        }
+      });
+
+      function renderLeaderboard() {
+        const playerName = getActiveRealPlayerName();
+        const entries = [
+          {
+            name: playerName,
+            isPlayer: true,
+            points,
+            lastDelta: playerNetDelta
+          },
+          ...simulatedPlayers.map((p) => ({
+            name: p.name,
+            isPlayer: false,
+            points: p.points,
+            lastDelta: p.lastDelta
+          }))
+        ].sort((a, b) => b.points - a.points);
+
+        leaderboardListEl.innerHTML = entries
+          .map((item, index) => {
+            const deltaStr =
+              item.lastDelta > 0
+                ? `<span class="delta-pos">+${item.lastDelta.toLocaleString("es-ES")} PTS</span>`
+                : item.lastDelta < 0
+                ? `<span class="delta-neg">${item.lastDelta.toLocaleString("es-ES")} PTS</span>`
+                : `<span style="color:#cbd5e1;font-size:0.7rem;">0 PTS</span>`;
+
+            return `
+              <div class="leader-row ${item.isPlayer ? "is-player" : ""}">
+                <div class="leader-name-wrap">
+                  <span class="leader-name">#${index + 1} 👤 ${item.name}</span>
+                  <span class="leader-tag">${item.isPlayer ? "Tú" : "Bot local"}</span>
+                </div>
+                <div class="leader-stats">
+                  <div>${item.points.toLocaleString("es-ES")} PTS</div>
+                  <div>${deltaStr}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function hasFiveChestLineOnGrid(grid) {
+        for (const rowsPattern of PAYLINES) {
+          const lineSyms = rowsPattern.map((rowIdx, colIdx) => grid[colIdx][rowIdx]);
+          if (lineSyms.every((sym) => sym.isChest)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function buildFiveChestGrid() {
+        const chestSym = SYMBOLS.find((s) => s.isChest);
+        const grid = Array.from({ length: COLS }, () => [
+          randomWeightedSymbol(),
+          randomWeightedSymbol(),
+          randomWeightedSymbol()
+        ]);
+        PAYLINES[0].forEach((rowIdx, colIdx) => {
+          grid[colIdx][rowIdx] = chestSym;
+        });
+        return grid;
+      }
+
+      function pickBotBetAmount(botPts) {
+        const r = Math.random();
+        let desired = 30;
+        if (r < 0.48) desired = 30;
+        else if (r < 0.92) desired = 40;
+        else desired = [15, 50, 60][Math.floor(Math.random() * 3)];
+        return Math.min(botPts, desired);
+      }
+
+      async function runSimulatedPlayerTurn() {
+        if (!simulatedPlayers.length) return;
+        const player = simulatedPlayers[Math.floor(Math.random() * simulatedPlayers.length)];
+
+        if (player.points < 30 || Math.random() < 0.1) {
+          const used = new Set(simulatedPlayers.map((b) => b.name));
+          player.name = generateRandomBotName(used);
+          player.points = 200 + Math.floor(Math.random() * 550);
+          player.lastDelta = 0;
+          player.streak = 0;
+        }
+
+        const cost = pickBotBetAmount(player.points);
+        if (cost <= 0) return;
+
+        player.points = Math.max(0, player.points - cost);
+        await addPointsToChestOnline(cost, player.name);
+
+        const streakAdj = Math.max(-0.15, Math.min(0.15, -(Number(player.streak) || 0) * 0.05));
+        const winChance = Math.max(0.33, Math.min(0.65, 0.48 + streakAdj));
+
+        const roll = Math.random();
+        if (roll < winChance) {
+          const gain = Math.random() < 0.14 ? Math.round(cost * (2.2 + Math.random() * 1.4)) : Math.round(cost * (0.85 + Math.random() * 1.15));
+          player.points += gain;
+          player.lastDelta = gain - cost;
+          player.streak = (Number(player.streak) || 0) > 0 ? Number(player.streak) + 1 : 1;
+          if (chestOnlineReady) {
+            activityTickerEl.textContent = `👤 ${player.name} apostó ${cost} PTS y ganó +${gain} PTS`;
+          }
+        } else {
+          const refund = Math.random() < 0.2 ? Math.round(cost * 0.35) : 0;
+          player.points += refund;
+          player.lastDelta = refund - cost;
+          player.streak = (Number(player.streak) || 0) < 0 ? Number(player.streak) - 1 : -1;
+          if (chestOnlineReady) {
+            activityTickerEl.textContent = `👤 ${player.name} giró (${player.lastDelta} PTS al cofre en línea)`;
+          }
+        }
+
+        saveLocalBots();
+        renderLeaderboard();
+      }
+
+      function getSymbolWeight(sym) {
+        return isLuckActive() && typeof sym.luckyWeight === "number" ? sym.luckyWeight : sym.weight;
+      }
+
+      function randomWeightedSymbol() {
+        const total = SYMBOLS.reduce((acc, s) => acc + getSymbolWeight(s), 0);
+        let roll = Math.random() * total;
+        for (const sym of SYMBOLS) {
+          roll -= getSymbolWeight(sym);
+          if (roll <= 0) return sym;
+        }
+        return SYMBOLS[SYMBOLS.length - 1];
+      }
+
+      function getCurrentMultiplier() {
+        const now = Date.now();
+        if (isLuckEventActive(now)) {
+          return Math.max(drawnLuckMultiplier, eventState.luckMult || 1);
+        }
+        return drawnLuckMultiplier;
+      }
+
+      function syncLadderUi() {
+        const activeMult = getCurrentMultiplier();
+        activeLuckMultiplierBadgeEl.textContent = `🍀 SUERTE SORTEADA: x${activeMult}`;
+        syncAll100StripHighlight(activeMult);
+        const firstTier = activeRedeemTiers[0];
+        const tierHint = firstTier
+          ? `${firstTier.label} = $${Number(firstTier.usd).toFixed(2)}`
+          : "Canje en vivo";
+        bannerCalloutEl.textContent = `Suerte actual: x${activeMult} • ${tierHint} • +50 PTS al ganar cofre`;
+      }
+
+      function syncMetersUi() {
+        const spinCost = getCurrentSpinCost();
+        const luckyNow = isLuckActive();
+        betSelectEl.value = selectedBetOption;
+        betSelectEl.disabled = !isLoggedIn || isSpinning || winChoiceOpen || points <= 0;
+        costValEl.textContent = `${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"}`;
+        winValEl.textContent = `${lastWinPoints.toLocaleString("es-ES")} PTS`;
+        pointsValEl.textContent = `${points.toLocaleString("es-ES")} PTS`;
+        luckBadgeEl.classList.toggle("active", luckyNow);
+        spinBtn.disabled = !isLoggedIn || isSpinning || winChoiceOpen || points <= 0 || spinCost <= 0;
+        if (!isLoggedIn && !isSpinning) {
+          statusToastEl.textContent = "Inicia sesión en tu cuenta para guardar y jugar con tus puntos.";
+        } else if (points <= 0 && !isSpinning) {
+          statusToastEl.textContent = "Saldo en 0 PTS. Agrega puntos en minijuego para seguir.";
+        }
+        syncLadderUi();
+        renderBottomEventsBar();
+        renderLeaderboard();
+        renderRedeemUi();
+
+        try {
+          const p = window.parent;
+          if (p && p !== window) {
+            if (typeof p.points === "number") p.points = points;
+            const parentPill = p.document?.getElementById("playPointsPill");
+            if (parentPill) parentPill.textContent = `Points: ${points}`;
+            p.postMessage({ type: "JUEGO2_POINTS_UPDATE", points }, "*");
+          }
+        } catch {
+          // ignorar
+        }
+      }
+
+      function updateCycleCountdownTick() {
+        const now = Date.now();
+        const elapsed = now - cycleStartMs;
+        if (elapsed >= CYCLE_DURATION_MS && !isDrawingRandomMultiplier) {
+          runRandomDrawAnimation(null, now);
+        }
+        const remaining = Math.max(0, CYCLE_DURATION_MS - (Date.now() - cycleStartMs));
+        cycleTimerBadgeEl.textContent = `Sorteo en: ${formatCycleCountdown(remaining)}`;
+        renderBottomEventsBar();
+        renderPollUi();
+      }
+
+      function initBoard() {
+        buildAll100Ui();
+        loadInitialChestPool();
+        positionLuckReelToNumber(drawnLuckMultiplier, true);
+        updateCycleCountdownTick();
+        renderStaticGridWithEffects();
+        renderRedeemUi();
+        syncMetersUi();
+      }
+
+      function clearHighlights() {
+        document.querySelectorAll(".symbol-cell.win-highlight").forEach((cell) => {
+          cell.classList.remove("win-highlight");
+        });
+        slotAppEl.classList.remove("win-pulse");
+      }
+
+      function countLineMatch(lineSymbols, direction) {
+        const seq = direction === "rtl" ? [...lineSymbols].reverse() : lineSymbols;
+        const first = seq[0];
+        if (!first || first.isScatter) return null;
+
+        let targetSym = first.isWild ? null : first;
+        let count = 1;
+
+        for (let i = 1; i < seq.length; i++) {
+          const cur = seq[i];
+          if (cur.isScatter) break;
+
+          if (cur.isWild) {
+            count += 1;
+            continue;
+          }
+
+          if (!targetSym) {
+            targetSym = cur;
+            count += 1;
+            continue;
+          }
+
+          if (cur.id === targetSym.id) {
+            count += 1;
+          } else {
+            break;
+          }
+        }
+
+        if (count < 3) return null;
+        const baseSym = targetSym || first;
+        const basePts = count === 5 ? baseSym.points5 : count === 4 ? baseSym.points4 : baseSym.points3;
+        return { count, basePts };
+      }
+
+      function evaluateGrid(grid, spinCost, effectsMap) {
+        let totalPoints = 0;
+        const winningCoords = [];
+        const mult = getCurrentMultiplier();
+        const betFactor = Math.max(0.2, spinCost / BASE_PAYTABLE_BET);
+        let snowballHits = 0;
+
+        PAYLINES.forEach((rowsPattern, lineIdx) => {
+          const lineSymbols = rowsPattern.map((rowIdx, colIdx) => grid[colIdx][rowIdx]);
+          const ltr = countLineMatch(lineSymbols, "ltr");
+          const rtl = countLineMatch(lineSymbols, "rtl");
+
+          let best = null;
+          if (ltr && rtl) {
+            best = ltr.basePts >= rtl.basePts ? { ...ltr, dir: "ltr" } : { ...rtl, dir: "rtl" };
+          } else if (ltr) {
+            best = { ...ltr, dir: "ltr" };
+          } else if (rtl) {
+            best = { ...rtl, dir: "rtl" };
+          }
+
+          if (best) {
+            let lineWin = Math.round(best.basePts * betFactor * mult);
+            for (let step = 0; step < best.count; step++) {
+              const col = best.dir === "ltr" ? step : COLS - 1 - step;
+              const row = rowsPattern[col];
+              winningCoords.push({ col, row, line: lineIdx + 1 });
+              if (effectsMap?.[col]?.[row] === "snowball") {
+                lineWin *= CHRISTMAS_SNOWBALL_MULT;
+                snowballHits += 1;
+              }
+            }
+            totalPoints += lineWin;
+          }
+        });
+
+        const scatterCoords = [];
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            if (grid[c][r].isScatter) {
+              scatterCoords.push({ col: c, row: r });
+            }
+          }
+        }
+
+        if (scatterCoords.length >= 3) {
+          const scSym = SYMBOLS.find((s) => s.isScatter);
+          const scCount = Math.min(5, scatterCoords.length);
+          const scBase = scCount === 5 ? scSym.points5 : scCount === 4 ? scSym.points4 : scSym.points3;
+          totalPoints += Math.round(scBase * betFactor * mult);
+          for (const c of scatterCoords) {
+            winningCoords.push(c);
+          }
+        }
+
+        return { totalPoints, winningCoords, scatterCount: scatterCoords.length, snowballHits };
+      }
+
+      function highlightWins(coords) {
+        clearHighlights();
+        for (const { col, row } of coords) {
+          const cell = reelCols[col]?.querySelector(`.symbol-cell[data-row="${row}"]`);
+          if (cell) cell.classList.add("win-highlight");
+        }
+        if (coords.length > 0) {
+          slotAppEl.classList.add("win-pulse");
+        }
+      }
+
+      function spinReelAnimation(colEl, reelIdx, finalThree, durationMs) {
+        return new Promise((resolve) => {
+          const strip = colEl.querySelector(".reel-strip");
+          const cellHeight = colEl.clientHeight / ROWS || 84;
+          const fillerCount = turboEnabled ? 10 : 18;
+          const fullSeq = [];
+          for (let i = 0; i < fillerCount; i++) {
+            fullSeq.push(randomWeightedSymbol());
+          }
+          fullSeq.push(...finalThree);
+
+          colEl.classList.add("spinning");
+          strip.style.transition = "none";
+          strip.style.transform = "translateY(0px)";
+          strip.innerHTML = fullSeq.map((sym) => `<div class="symbol-cell">${sym.svg}</div>`).join("");
+          strip.getBoundingClientRect();
+
+          const targetOffset = -(fillerCount * cellHeight);
+          strip.style.transition = `transform ${durationMs}ms cubic-bezier(0.14, 0.88, 0.24, 1.05)`;
+          strip.style.transform = `translateY(${targetOffset}px)`;
+
+          setTimeout(() => {
+            colEl.classList.remove("spinning");
+            sfxReelStop(reelIdx);
+            resolve();
+          }, durationMs + 30);
+        });
+      }
+
+      function openWinChoiceModal(amount) {
+        autoEnabled = false;
+        autoBtn.classList.remove("active-mode");
+        winChoiceOpen = true;
+        pendingWinPoints = amount;
+        winChoiceAmountEl.textContent = `+${amount.toLocaleString("es-ES")} PTS`;
+        winChoiceModal.classList.add("open");
+        syncMetersUi();
+      }
+
+      async function collectPendingWin() {
+        if (pendingWinPoints <= 0) return;
+        collectWinBtn.disabled = true;
+        keepSpinningBtn.disabled = true;
+        const collected = pendingWinPoints;
+        savePointsLocally(points + collected);
+        playerNetDelta += collected;
+        saveNetDelta(playerNetDelta);
+        lastWinPoints = collected;
+        pendingWinPoints = 0;
+        winChoiceOpen = false;
+        winChoiceModal.classList.remove("open");
+        statusToastEl.textContent = `¡Recogiste +${collected.toLocaleString("es-ES")} PTS (x${getCurrentMultiplier()})!`;
+        await syncPointsToFirestoreIfNeeded(true);
+        collectWinBtn.disabled = false;
+        keepSpinningBtn.disabled = false;
+        syncMetersUi();
+      }
+
+      async function handleSpin() {
+        if (!isLoggedIn || isSpinning || winChoiceOpen) return;
+        updateCycleCountdownTick();
+        const spinCost = getCurrentSpinCost();
+        if (points <= 0 || spinCost <= 0) {
+          autoEnabled = false;
+          autoBtn.classList.remove("active-mode");
+          statusToastEl.textContent = "Sin puntos suficientes para girar.";
+          syncMetersUi();
+          return;
+        }
+
+        isSpinning = true;
+        spinBtn.disabled = true;
+        clearHighlights();
+        const actorName = getActiveRealPlayerName();
+        statusToastEl.textContent = `Girando carretes con suerte x${getCurrentMultiplier()} (-${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"} al cofre)...`;
+        sfxSpinStart();
+
+        savePointsLocally(points - spinCost);
+        playerNetDelta -= spinCost;
+        saveNetDelta(playerNetDelta);
+        await addPointsToChestOnline(spinCost, actorName);
+        syncPointsToFirestoreIfNeeded(false);
+
+        lastWinPoints = 0;
+        pendingWinPoints = 0;
+
+        const luckyChestHit = isLuckActive() && chestPool >= 10 && Math.random() < 0.08;
+        const finalGrid = luckyChestHit
+          ? buildFiveChestGrid()
+          : Array.from({ length: COLS }, () => [
+              randomWeightedSymbol(),
+              randomWeightedSymbol(),
+              randomWeightedSymbol()
+            ]);
+
+        const { nextEffects, mutatedCrazy } = prepareGridEventsForSpin(finalGrid);
+        currentGrid = finalGrid;
+        cellEffects = nextEffects;
+
+        const baseDur = turboEnabled ? 460 : 1050;
+        const stepStagger = turboEnabled ? 150 : 320;
+
+        await Promise.all(
+          reelCols.map((colEl, idx) =>
+            spinReelAnimation(colEl, idx, finalGrid[idx], baseDur + idx * stepStagger)
+          )
+        );
+
+        renderStaticGridWithEffects();
+
+        let bombCount = 0;
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            if (cellEffects[c][r] === "bomb") bombCount += 1;
+          }
+        }
+
+        let bombPenaltyApplied = 0;
+        if (bombCount > 0) {
+          bombPenaltyApplied = await triggerBombPenalty(bombCount);
+        }
+
+        const result = evaluateGrid(finalGrid, spinCost, cellEffects);
+        if (result.snowballHits > 0) {
+          sfxSnowballHit();
+        }
+
+        const wonChestLine = luckyChestHit || hasFiveChestLineOnGrid(finalGrid);
+        let chestBonus = 0;
+
+        if (wonChestLine) {
+          chestBonus = await claimChestPoolOnline(actorName);
+          activityTickerEl.textContent = `🎉 ¡${actorName} ganó el COFRE (+${chestBonus.toLocaleString("es-ES")} PTS)! +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS a todos`;
+        }
+
+        const totalPrize = result.totalPoints + chestBonus;
+        isSpinning = false;
+
+        if (totalPrize > 0) {
+          lastWinPoints = totalPrize;
+          highlightWins(result.winningCoords);
+          syncMetersUi();
+
+          if (wonChestLine) {
+            triggerPartyAnimation(
+              totalPrize,
+              `¡Felicidades a ${actorName}!`,
+              "¡COFRE GANADO!",
+              `🎁 ¡Anuncio de premio: +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS para todos!`
+            );
+            grantAnnouncementGiftToPlayer(actorName);
+            setTimeout(() => openWinChoiceModal(totalPrize), 900);
+          } else if (totalPrize >= 150) {
+            triggerPartyAnimation(
+              totalPrize,
+              `¡Felicidades a ${actorName}!`,
+              "¡PREMIO MAYOR!",
+              ""
+            );
+            setTimeout(() => openWinChoiceModal(totalPrize), 850);
+          } else {
+            sfxBigWin();
+            openWinChoiceModal(totalPrize);
+          }
+          return;
+        }
+
+        const notes = [];
+        if (bombPenaltyApplied > 0) {
+          notes.push(`💣 ¡Bomba explotó! -${bombPenaltyApplied.toLocaleString("es-ES")} PTS`);
+        }
+        if (mutatedCrazy) {
+          notes.push(`🤪 Crazy Hour cambió frutas`);
+        }
+        if (notes.length === 0) {
+          notes.push(`Sin premio • Suerte activa: x${getCurrentMultiplier()}`);
+        }
+        statusToastEl.textContent = notes.join(" • ");
+        syncMetersUi();
+
+        if (autoEnabled && points > 0 && getCurrentSpinCost() > 0) {
+          setTimeout(() => {
+            if (autoEnabled && !isSpinning && !winChoiceOpen) handleSpin();
+          }, turboEnabled ? 350 : 850);
+        } else if (autoEnabled) {
+          autoEnabled = false;
+          autoBtn.classList.remove("active-mode");
+        }
+      }
+
+      document.getElementById("reelsBoard").addEventListener("click", async (e) => {
+        const cell = e.target.closest(".symbol-cell");
+        if (!cell || isSpinning) return;
+        const c = Number(cell.dataset.col);
+        const r = Number(cell.dataset.row);
+        if (!Number.isFinite(c) || !Number.isFinite(r)) return;
+        if (cellEffects[c]?.[r] === "bomb") {
+          cellEffects[c][r] = null;
+          renderStaticGridWithEffects();
+          const lost = await triggerBombPenalty(1);
+          statusToastEl.textContent = `💣 ¡Tocaste una bomba escondida! -${lost.toLocaleString("es-ES")} PTS.`;
+          syncMetersUi();
+        }
+      });
+
+      function openPaytable() {
+        startBackgroundMusic();
+        const tierLines = activeRedeemTiers.map(
+          (t) => `<div>• <strong>${t.label}:</strong> ${Number(t.points).toLocaleString("es-ES")} PTS = <strong>$${Number(t.usd).toFixed(2)} USD</strong></div>`
+        );
+        paytableContent.innerHTML = [
+          `<div><strong>💵 Tabla de Canje Actualizada:</strong></div>`,
+          ...tierLines,
+          `<hr style="border-color:rgba(255,255,255,0.12);margin:4px 0;">`,
+          `<div><strong>🍀 Luck:</strong> Sube multiplicador y probabilidad por el tiempo que defina el admin.</div>`,
+          `<div><strong>🤪 Crazy Hour:</strong> Las frutas pueden cambiar a cualquier otra fruta al girar.</div>`,
+          `<div><strong>💣 Danger:</strong> Salen bombas escondidas en frutas; si explota o la tocas, te quita puntos aleatorios configurados en admin.</div>`,
+          `<div><strong>🎄❄️ Christmas:</strong> Estilo navideño, nieve cayendo y bolas de nieve que multiplican x${CHRISTMAS_SNOWBALL_MULT} en fruta.</div>`,
+          `<hr style="border-color:rgba(255,255,255,0.12);margin:4px 0;">`,
+          ...SYMBOLS.map(
+            (s) => `<div><strong>${s.name}:</strong> 3 = ${s.points3} pts • 4 = ${s.points4} pts • 5 = ${s.points5} pts</div>`
+          )
+        ].join("");
+        paytableModal.classList.add("open");
+      }
+
+      luckCounterBoxEl.addEventListener("click", () => {
+        startBackgroundMusic();
+        sfxMultiplierUp(getCurrentMultiplier());
+        positionLuckReelToNumber(drawnLuckMultiplier, false);
+        syncAll100StripHighlight(drawnLuckMultiplier);
+        statusToastEl.textContent = `🍀 Suerte sorteada actual: x${drawnLuckMultiplier} (del x1 al x100 • nuevo sorteo cada 2 min).`;
+      });
+
+      betSelectEl.addEventListener("change", () => {
+        selectedBetOption = betSelectEl.value;
+        syncMetersUi();
+      });
+
+      spinBtn.addEventListener("click", handleSpin);
+      collectWinBtn.addEventListener("click", collectPendingWin);
+      keepSpinningBtn.addEventListener("click", collectPendingWin);
+
+      autoBtn.addEventListener("click", () => {
+        startBackgroundMusic();
+        autoEnabled = !autoEnabled;
+        autoBtn.classList.toggle("active-mode", autoEnabled);
+        if (autoEnabled && !isSpinning && !winChoiceOpen) handleSpin();
+      });
+
+      turboBtn.addEventListener("click", () => {
+        startBackgroundMusic();
+        turboEnabled = !turboEnabled;
+        turboBtn.classList.toggle("active-mode", turboEnabled);
+      });
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+        if (soundEnabled) {
+          startBackgroundMusic();
+          playTone(660, 0.08, "sine", 0.07, 0);
+        } else {
+          stopBackgroundMusic();
+        }
+      });
+
+      window.addEventListener("pointerdown", () => {
+        if (soundEnabled && !bgmTimer) {
+          startBackgroundMusic();
+        }
+      }, { once: true });
+
+      window.addEventListener("pagehide", () => {
+        stopBackgroundMusic();
+        saveLocalBots();
+        saveNetDelta(playerNetDelta);
+        localStorage.setItem(LOCAL_POINTS_KEY, String(points));
+        setExplicitZeroBalance(points === 0);
+        syncPointsToFirestoreIfNeeded(true);
+      });
+
+      paytableBtn.addEventListener("click", openPaytable);
+      closePaytableBtn.addEventListener("click", () => paytableModal.classList.remove("open"));
+
+      setInterval(runSimulatedPlayerTurn, 3400);
+      setInterval(runBotVoteTick, 500);
+      setInterval(updateCycleCountdownTick, 1000);
+      setInterval(animateLuckVerticalBounceStep, 420);
+
+      initBoard();
+
+      onAuthStateChanged(auth, async (user) => {
+        const parentPts = readParentPoints();
+        const localRaw = localStorage.getItem(LOCAL_POINTS_KEY);
+        const hasLocal = localRaw !== null && Number.isFinite(Number(localRaw));
+        const localPts = hasLocal ? Math.max(0, Math.floor(Number(localRaw))) : null;
+
+        if (user) {
+          isLoggedIn = true;
+          googleUid = user.uid;
+          userEmail = String(user.email || "").trim().toLowerCase();
+          isLuckyAccount = userEmail === LUCKY_ACCOUNT_EMAIL;
+
+          let firestorePts = null;
+          let docExists = false;
+          try {
+            const snap = await getDoc(getWalletDocRef());
+            if (snap.exists()) {
+              docExists = true;
+              const data = snap.data() || {};
+              if (typeof data.balance === "number" && Number.isFinite(data.balance)) {
+                walletBalanceUsd = Math.max(0, data.balance);
+              }
+              if (Number.isFinite(Number(data.point))) {
+                firestorePts = Math.max(0, Math.floor(Number(data.point)));
+                lastSyncedFirestorePoints = firestorePts;
+              }
+            }
+          } catch {
+            // ignorar
+          }
+
+          points = resolveInitialPoints({
+            parentPts,
+            firestorePts,
+            localPts
+          });
+
+          localStorage.setItem(LOCAL_POINTS_KEY, String(points));
+          setExplicitZeroBalance(points === 0);
+
+          if (!docExists || firestorePts !== points) {
+            await setDoc(
+              getWalletDocRef(),
+              {
+                uid: googleUid,
+                email: userEmail,
+                point: points,
+                updatedAt: Date.now()
+              },
+              { merge: true }
+            );
+            lastSyncedFirestorePoints = points;
+          }
+
+          statusToastEl.textContent = `✅ Sesión iniciada (${userEmail || googleUid}) • point sincronizado en Firestore.`;
+        } else {
+          isLoggedIn = false;
+          googleUid = "";
+          userEmail = "";
+          isLuckyAccount = false;
+          walletBalanceUsd = 0;
+          points = resolveInitialPoints({
+            parentPts,
+            firestorePts: null,
+            localPts
+          });
+          localStorage.setItem(LOCAL_POINTS_KEY, String(points));
+          setExplicitZeroBalance(points === 0);
+        }
+        syncMetersUi();
+        await syncWalletAndRedeemData();
+      });
+    }
+  </script>
+</body>
+</html>

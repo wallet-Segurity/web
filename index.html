@@ -98,6 +98,10 @@
                     <i class="ph ph-credit-card"></i>
                     <span>Tarjeta</span>
                 </li>
+                <li data-tab="juego">
+                    <i class="ph ph-game-controller"></i>
+                    <span>Juego</span>
+                </li>
                 <li data-tab="historial">
                     <i class="ph ph-clock-counter-clockwise"></i>
                     <span>Historial</span>
@@ -105,6 +109,10 @@
                 <li data-tab="soporte">
                     <i class="ph ph-chat-teardrop-dots"></i>
                     <span>Chat de soporte</span>
+                </li>
+                <li data-tab="cuenta">
+                    <i class="ph ph-user-circle"></i>
+                    <span>Cuenta</span>
                 </li>
             </ul>
 
@@ -156,6 +164,10 @@
                         <button type="button" class="action-btn" onclick="switchTab('tarjeta')">
                             <i class="ph ph-credit-card"></i>
                             <span>Tarjeta</span>
+                        </button>
+                        <button type="button" class="action-btn" onclick="switchTab('juego')">
+                            <i class="ph ph-game-controller"></i>
+                            <span>Juego</span>
                         </button>
                         <button type="button" class="action-btn" onclick="switchTab('soporte')">
                             <i class="ph ph-chat-teardrop-dots"></i>
@@ -224,6 +236,28 @@
                 <div id="cardTransactionsList" class="tx-list"></div>
             </section>
 
+            <!-- SECCIÓN NUEVA: JUEGO -->
+            <section id="tab-juego" class="tab-section">
+                <div class="section-header">
+                    <h3>Juego — Big Win Multiplier Slots</h3>
+                    <a href="juego2.html?desde=novawallet" class="btn-primary" style="text-decoration:none;width:auto;padding:0.55rem 1rem;">
+                        <i class="ph-bold ph-arrow-square-out"></i> Abrir juego2.html
+                    </a>
+                </div>
+
+                <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;">
+                    <p style="font-size:0.9rem;color:#e2e8f0;">
+                        Juega y acumula puntos para canjear por dinero en <strong>bancomovil-421ff</strong> (1 Trillón = $0.01 USD).
+                    </p>
+                    <iframe
+                        id="juego2Frame"
+                        src="juego2.html?desde=novawallet"
+                        title="Juego 2"
+                        style="width:100%;min-height:640px;border:1px solid rgba(250,204,21,0.35);border-radius:14px;background:#1b0b26;"
+                    ></iframe>
+                </div>
+            </section>
+
             <!-- SECCIÓN 3: HISTORIAL -->
             <section id="tab-historial" class="tab-section">
                 <div class="section-header">
@@ -267,6 +301,39 @@
                             <span>Enviar</span>
                         </button>
                     </form>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 5: CUENTA / PERFIL -->
+            <section id="tab-cuenta" class="tab-section">
+                <div class="section-header">
+                    <h3>Cuenta</h3>
+                    <span class="support-pill">Auto-cierre: 5 min</span>
+                </div>
+
+                <div class="account-profile-card">
+                    <div class="account-row">
+                        <span>Nº DE CUENTA</span>
+                        <strong id="profileAccountNumber" class="mono">0000 0000 0000</strong>
+                    </div>
+                    <div class="account-row">
+                        <span>Nº DE TELEFONO</span>
+                        <strong id="profilePhone">+593...</strong>
+                    </div>
+                    <div class="account-row">
+                        <span>DINERO:</span>
+                        <strong id="profileMoney" class="money-highlight">$0.00</strong>
+                    </div>
+                </div>
+
+                <div class="account-actions-box">
+                    <button type="button" id="accountLogoutRedBtn" class="btn-logout-red">
+                        <i class="ph ph-sign-out"></i>
+                        <span>CERRAR SECCION</span>
+                    </button>
+                    <p class="security-note">
+                        Por seguridad de tu Wallet, la sesión se cierra automáticamente cada 5 minutos.
+                    </p>
                 </div>
             </section>
         </main>
